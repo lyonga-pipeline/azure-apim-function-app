@@ -57,7 +57,7 @@ def audit(root):
             "check": "bootstrap_and_branch_controls",
             "status": "not_verified",
             "owner": "platform/ADO administrators",
-            "evidence": "Protected-main request/validation pipelines, variable-group isolation, no ordinary direct push or bypass, fresh approved bootstrap plan.",
+            "evidence": "Dedicated compeer-spoke-self-service-bootstrap state with no imports/migrations; protected LZ Azure Repos intake/validation, variable-group isolation, no ordinary direct push or bypass, full-package VCS triggers and fresh approved plan for new resources only.",
         },
         {
             "check": "IAM_and_inherited_access",

@@ -5,20 +5,31 @@ from pathlib import Path
 import sys
 
 from automation import verify
-from vending import parse_json, read, require
+from vending import bootstrap_scope, parse_json, read, require
 
 
 def main():
     query = parse_json(sys.stdin.read())
     root = Path(query["root"]).resolve()
     require(len(query["input_digest"]) == 64, "Invalid plan input digest")
+    config = read(root / "config/platform.json")
     verify(
         root,
-        read(root / "config/platform.json"),
+        config,
         read(root / "config/ipam.json"),
         check_published=False,
     )
-    print(json.dumps({"verified": "true", "input_digest": query["input_digest"]}))
+    scope = bootstrap_scope(config)
+    print(
+        json.dumps(
+            {
+                "verified": "true",
+                "input_digest": query["input_digest"],
+                "bootstrap_workspace": scope["workspace"],
+                "organization": scope["organization"],
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

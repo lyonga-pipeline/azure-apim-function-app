@@ -12,8 +12,9 @@ import sys
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-BLUEPRINT = ROOT.parents[1] / "patterns/terraform-azurerm-compeer-spoke-landing-zone"
 ENVIRONMENTS = ("dev", "test", "uat", "prod")
+BOOTSTRAP_WORKSPACE = "compeer-spoke-self-service-bootstrap"
+BOOTSTRAP_ORGANIZATION = "Compeer-Financial-Services"
 RFC1918 = tuple(
     ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 )
@@ -47,6 +48,18 @@ def digest(value):
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+def bootstrap_scope(config):
+    require(
+        config["bootstrap_workspace"] == BOOTSTRAP_WORKSPACE,
+        "Use only the dedicated self-service bootstrap workspace; never the other team's state",
+    )
+    require(
+        config["hcp_organization"] == BOOTSTRAP_ORGANIZATION,
+        "Bootstrap organization must match the dedicated cloud block",
+    )
+    return {"organization": BOOTSTRAP_ORGANIZATION, "workspace": BOOTSTRAP_WORKSPACE}
 
 
 def keys(value, allowed, required, label):
@@ -92,6 +105,8 @@ def no_overlap(items, label):
 
 
 def validate(request, config, inventory, others=(), now=None):
+    bootstrap_scope(config)
+    uuid.UUID(config["intake_repository_id"])
     keys(
         request,
         (
@@ -606,9 +621,10 @@ def render(request, config):
     )
     naming = names(request, config)
     contract = ROOT / "contracts/blueprint-variables.tf"
-    variables = (
-        contract if contract.exists() else BLUEPRINT / "variables.tf"
-    ).read_text()
+    require(
+        contract.is_file(), "The self-contained blueprint contract snapshot is missing"
+    )
+    variables = contract.read_text()
     inputs = re.findall(r'^variable "([a-z_]+)"', variables, re.MULTILINE)
     # Stable creation date is reviewed in the request PR, not recalculated on each run.
     files = {

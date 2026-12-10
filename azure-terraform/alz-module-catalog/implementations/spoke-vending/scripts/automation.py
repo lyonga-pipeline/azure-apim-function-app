@@ -10,9 +10,11 @@ from urllib.request import Request, urlopen
 
 from ado import Client
 from registry_preflight import validate_registry_roots
+from ownership import assert_new_resources
 from vending import (
     ROOT,
     bootstrap_application,
+    bootstrap_scope,
     build_all,
     digest,
     latest_approved,
@@ -65,6 +67,14 @@ def verify_bundle(root, request):
 
 
 def intake(root, config, inventory):
+    require(
+        os.environ.get("BUILD_REPOSITORY_PROVIDER") == "TfsGit",
+        "Intake must run from the LZ team's Azure Repos checkout",
+    )
+    require(
+        os.environ.get("BUILD_REPOSITORY_ID") == config["intake_repository_id"],
+        "Intake is not running from the approved LZ repository",
+    )
     request = parse_json(os.environ["REQUEST_JSON"])
     require(
         "release" not in request, "Release selection belongs to platform automation"
@@ -75,6 +85,8 @@ def intake(root, config, inventory):
         inventory,
         [read(p) for p in (root / "requests").glob("*.json")],
     )
+    client = Client(config["ado_organization"], config["ado_project"])
+    assert_new_resources(request, config, client)
     request["release"] = {
         "source": config["blueprint_source"],
         "version": latest_approved(config, published_versions(config)),
@@ -85,6 +97,7 @@ def intake(root, config, inventory):
     validate_registry_roots(files)
     appcode = request["appcode"]
     manifest = {
+        "bootstrap_state": bootstrap_scope(config),
         "request_sha256": digest(request),
         "files_sha256": digest(files),
         "names": names(request, config),
@@ -103,7 +116,6 @@ def intake(root, config, inventory):
     changes = {
         f"{relative.as_posix()}/{path}": content for path, content in changes.items()
     }
-    client = Client(config["ado_organization"], config["ado_project"])
     pr = client.request_pr(os.environ["BUILD_REPOSITORY_ID"], appcode, changes)
     print(
         f'Created request PR {pr["pullRequestId"]}; no Azure or HCP resources deployed'
@@ -111,6 +123,7 @@ def intake(root, config, inventory):
 
 
 def verify(root, config, inventory, check_published=None):
+    scope = bootstrap_scope(config)
     requests = {path.stem for path in (root / "requests").glob("*.json")}
     manifests = {path.stem for path in (root / "manifests").glob("*.json")}
     bundles = {path.name for path in (root / "bundles").iterdir() if path.is_dir()}
@@ -131,6 +144,10 @@ def verify(root, config, inventory, check_published=None):
     for path in (root / "requests").glob("*.json"):
         request = read(path)
         files, manifest = verify_bundle(root, request)
+        require(
+            manifest.get("bootstrap_state") == scope,
+            "Manifest belongs to another bootstrap state; do not copy existing requests or adopt their resources",
+        )
         require(
             manifest["names"] == names(request, config),
             "Naming configuration changed; do not rename existing repos/workspaces",
@@ -177,8 +194,10 @@ def main():
     if args.command == "seed":
         require(
             os.environ.get("TFC_WORKSPACE_NAME") == config["bootstrap_workspace"]
+            and os.environ.get("TFC_WORKSPACE_SLUG")
+            == f'{config["hcp_organization"]}/{config["bootstrap_workspace"]}'
             and os.environ.get("TFC_RUN_ID", "").startswith("run-"),
-            "Seeding runs only inside the existing approved HCP bootstrap workspace",
+            "Seeding runs only inside the dedicated self-service HCP bootstrap workspace",
         )
         require(
             os.environ.get("TFC_CONFIGURATION_VERSION_GIT_BRANCH") == "main",
@@ -201,6 +220,7 @@ def main():
                 "appcode": appcode,
                 "request_sha256": digest(request),
                 "initial_files_sha256": digest(files),
+                "bootstrap_state": bootstrap_scope(config),
             },
             config["ado_project_id"],
         )

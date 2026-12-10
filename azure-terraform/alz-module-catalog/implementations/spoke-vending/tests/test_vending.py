@@ -36,6 +36,7 @@ def fixture():
         approved_blueprint_versions=["1.0.0", "1.0.2"],
         request_created_on="2026-12-09",
         hcp_platform_team_id="team-fixture",
+        intake_repository_id="00000000-0000-4000-8000-000000000011",
         required_reviewer_group_ids=[
             "00000000-0000-4000-8000-000000000005",
             "00000000-0000-4000-8000-000000000006",
@@ -284,7 +285,12 @@ class ValidationTests(unittest.TestCase):
         files = render(self.request, self.config)
         with patch.dict(
             os.environ,
-            {"TFE_TOKEN": "fake-read-token", "SYSTEM_ACCESSTOKEN": "fake-write-token"},
+            {
+                "TFE_TOKEN": "fake-read-token",
+                "SYSTEM_ACCESSTOKEN": "fake-write-token",
+                "HCP_DIRECTORY_TOKEN": "fake-directory-token",
+                "AZURE_DEVOPS_EXT_PAT": "fake-pat",
+            },
         ), patch(
             "registry_preflight.subprocess.run",
             return_value=SimpleNamespace(stdout='{"terraform_version":"1.11.4"}'),
@@ -295,6 +301,8 @@ class ValidationTests(unittest.TestCase):
             [command[1] for command in commands], ["version", "init", "validate"]
         )
         self.assertNotIn("SYSTEM_ACCESSTOKEN", run.call_args_list[-1].kwargs["env"])
+        self.assertNotIn("HCP_DIRECTORY_TOKEN", run.call_args_list[-1].kwargs["env"])
+        self.assertNotIn("AZURE_DEVOPS_EXT_PAT", run.call_args_list[-1].kwargs["env"])
         self.assertIn('"1.0.2"', files["environments/dev/main.tf"])
 
     def test_private_registry_preflight_blocks_wrong_tool_version(self):

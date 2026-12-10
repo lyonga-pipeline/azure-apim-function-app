@@ -1,217 +1,201 @@
-# Compeer Spoke Vending
+# Compeer Spoke Self-Service
 
-This intake/generator extends **compeer-terraform-repo-workspace**. Its existing
-`modules/repo`, `modules/projects`, `modules/workspaces` and HCP backend remain
-the sole owners of repository and HCP resources. There is no second bootstrap
-state, REST repository creator, or standalone provision/apply pipeline.
+This LZ-owned package contains its own repository, HCP project and workspace
+creation modules. It has **no runtime dependency on the other team's repository**.
+The copied modules are independently maintained here; source snapshots and local
+adaptations are recorded in [bootstrap/PROVENANCE.md](bootstrap/PROVENANCE.md).
 
-## Workflow
+## Ownership and State
 
-1. The Azure DevOps Run form collects application metadata, dev/test/uat/prod
-   checkboxes, and per-environment network/services JSON.
-2. Intake validates the request against platform allowlists, other requests and
-   a fresh, complete IPAM export with an exact owner/CIDR/reservation match.
-3. It selects the highest published, platform-approved stable blueprint release,
-   validates its actual private-registry interface, and opens a PR containing
-   the request, immutable initial bundle, provider locks and content manifest.
-4. Blocking validation and platform/network review precede merge to protected
-   main. The **existing HCP bootstrap workspace** plans those manifests alongside
-   `var.projects`. A read-only Python validator executes through the pinned
-   external provider during planning, checking the exact configuration/bundles
-   and current IPAM before any control-plane apply. It does not call cloud APIs.
-   A normal approved apply then creates the repo and HCP control plane.
-5. The existing create-only trigger synchronously commits the reviewed bundle
-   for new spoke repos. Its `repo_identifier` dependency gates HCP VCS binding
-   until seeding and the Terraform-owned review/status policies succeed.
-6. IAM configures federation/RBAC. Platform manually queues and reviews the
-   first foundation plan/apply. Central networking owns hub attachment/routes.
+The bootstrap root is `bootstrap/`. Its fixed HCP cloud binding is:
 
-Merge alone does not apply Azure infrastructure. Bootstrap auto-apply must stay
-off. Existing applications retain their np1/np2/np3/prd profile, variable sets,
-tfvars arguments and legacy seed pipeline. Nothing converts their state.
+- Organization: `Compeer-Financial-Services`
+- Workspace: **`compeer-spoke-self-service-bootstrap`**
+- Scope: approved **new** application repositories/projects/workspaces only
+
+This is separate state, not a replacement backend for the other team. Do not
+import, migrate or copy their state, backend, project tfvars, request ledger or
+historical `moved` blocks. Never bind this root to
+`compeer-terraform-repo-workspace`. The package refuses another bootstrap scope.
+An empty approved-request ledger creates no application resources.
+
+Intake reads Azure Repos and the HCP directory and rejects an existing repository,
+project or any of the four workspace names, including reserved environments.
+Directory failures stop admission. The directory credential must have complete
+organization-wide project/workspace visibility; audit this before enabling intake.
+These checks are not atomic reservations. A collision between intake and apply
+must fail creation and be reconciled by administrators, never imported/adopted.
+Use exclusive naming ownership and a fresh reviewed plan before each apply.
+
+Terraform owns resources it creates here. Native `prevent_destroy` guards protect
+repositories, projects and workspaces. Removal, renaming, environment activation,
+configuration changes for existing apps and retirement require separate reviewed
+lifecycle work. Do not delete a manifest to retire an application.
 
 ## Layout
 
-Install this package as `spoke-vending/` in the integrated bootstrap repository:
+Paths below are relative to this package in the LZ repository:
 
 ```text
-main.tf, locals.tf, vending.tf, providers.tf     existing root/state
-modules/{repo,projects,workspaces}/             existing owners
-spoke-vending/
-  config/{platform,ipam}.json                   reviewed platform configuration
-  requests/<appcode>.json                       approved request and release pin
-  manifests/<appcode>.json                      hashes and existing-module inputs
-  bundles/<appcode>/                            exact initial seed reviewed in PR
-  bundles/<appcode>/platform-handoff.json        phase-specific IAM/network handoff
-  contracts/blueprint-variables.tf              typed interface snapshot
-  pipelines/{request,validate}.yml              intake and no-write PR validation
+bootstrap/
+  backend.tf, versions.tf, main.tf, variables.tf, outputs.tf
+  .terraform.lock.hcl
+  modules/{repo,projects,workspaces}/
+  PROVENANCE.md
+config/{platform,ipam}.json          reviewed client configuration (not supplied)
+contracts/blueprint-variables.tf     local typed input snapshot
+requests/<appcode>.json             approved request and exact release pin
+manifests/<appcode>.json            scope, hashes and local-module inputs
+bundles/<appcode>/                  reviewed initial seed, including IAM handoff
+pipelines/{request,validate}.yml     intake and no-write validation
+scripts/, tests/                    local automation and regression coverage
 ```
 
-Generated repo: **`compeer-terraform-<app-name>-networking`**. `app_name` is an
-explicit lowercase hyphenated slug, distinct from short `appcode` and the human
-application name. Project/workspace templates use appcode. Selected environments
-contain `environments/<env>/{main.tf,variables.tf,terraform.tfvars.json,outputs.tf,
-backend.tf,versions.tf}`; all Azure resources come from the pinned blueprint.
+Do not run an installation/export script into the other repository. There is no
+automatic upstream synchronization. Each team can evolve its modules independently;
+adopt upstream improvements through an explicit diff, tests and provenance update.
 
-Four HCP workspaces are created: dev/test/uat/prod. Unselected environments have
-only a README, no Terraform root, VCS binding, Azure credentials or private-agent
-assignment. Selected workspaces use main and their own root, approved private
-agent, explicit plan/apply identities and only their approved variable-set IDs.
-There are no legacy project-wide credentials or hidden CLI tfvars in this profile.
+## Workflow
 
-## Configuration and Gates
+1. The protected-main Azure DevOps Run form collects application metadata,
+   dev/test/uat/prod checkboxes and per-environment network/services JSON.
+2. Intake validates allowlists, naming, current complete IPAM reservations and
+   overlap with other approved requests. It checks remote names without writes.
+3. It selects the highest published platform-approved stable blueprint release,
+   runs init/validate against the real private pin, and opens a PR in the **LZ
+   Azure Repos repository**, containing the request, bundle, locks and manifest.
+4. Blocking validation and independent platform/network review precede merge.
+   The dedicated bootstrap workspace runs the real local read-only validator
+   during planning; its guard is a dependency of every creation module.
+5. An approved bootstrap apply creates the new repository and HCP project. A
+   synchronous create-only seed commits the reviewed bundle, then Terraform
+   installs review/status policies before HCP VCS binding becomes available.
+6. IAM configures exact phase-scoped federation/RBAC. Platform manually queues
+   and reviews the first Azure foundation plan/apply after network checks.
 
-The examples intentionally fail closed. No live `config/platform.json` or
-`config/ipam.json` is supplied. Before enabling intake:
+Merge alone does not deploy Azure. Bootstrap and spoke auto-apply stay off.
+The Azure blueprint is still the approved private-registry module, not a local
+deployment fallback:
+`app.terraform.io/Compeer-Financial-Services/compeer-workload-spoke/azurerm`,
+currently approved at **1.0.2**. Local creation modules are for the HCP/ADO control
+plane, not a replacement for the Azure module release process.
 
-- Verify the confirmed source
-  `app.terraform.io/Compeer-Financial-Services/compeer-workload-spoke/azurerm`,
-  approved pin **1.0.2**, and actual published input/output contract. Only then
-  enable `blueprint_contract_verified`. The exported typed interface is a local
-  catalogue snapshot, not proof of private-module compatibility. Intake runs
-  init/validate against the real pin without Azure plan/apply and fails on mismatch.
-- Confirm `InfrastructureAutomation` and its project GUID from the supplied
-  bootstrap; configure the platform HCP team and ADO reviewer identity GUIDs.
-  OAuth lookup stays in the existing workspace module.
-- Configure approved domain/region/subscription allowlists, private agent IDs,
-  phase-specific federated client IDs and non-broad variable sets. HCP organization
-  global sets and inherited team access require a separate administrator audit:
-  omitting project sets does not neutralize globally inherited permissions.
-- Configure each selected profile's `hcp_status_check`: `name_template` must
-  contain `{workspace}`; `genre` and `author_id` must match the real HCP publisher
-  observed in Azure DevOps. Do not guess these values. The generated blocking
-  status policies apply by default, reset on changes and cover the environment
-  directory. They do not wait for the first status before becoming mandatory.
-- Supply deployed LAW/hub/DNS/NVA contracts under `platforms.<env>`. The expected
-  management/connectivity contract versions are 0.1.0. Policy DNS mode requires
-  confirmed central policy, permissions and resolution. These are reviewed
-  snapshots, not live platform discovery.
-- Refresh complete IPAM inventory within 24 hours by default. `reserved_ranges`
-  covers external hubs/on-prem/spokes; `allocations` contains pending and approved
-  vending allocations with appcode, environment, address_space and reference.
-  Do not duplicate vending allocations in reserved_ranges. Central IPAM owns
-  reservations; this ledger is not a global reservation service.
+Generated repository: **`compeer-terraform-<app_name>-networking`**. `app_name` is
+an explicit lowercase hyphenated slug, separate from appcode/human name. The HCP
+project/workspace templates use appcode. Four workspaces are created for
+dev/test/uat/prod. Selected environments have roots at `environments/<env>` on
+main, approved private agents and distinct plan/apply identities. Reserved
+environments have no Terraform root, VCS binding, Azure credentials or agent
+assignment. There are no project-wide credential sets or legacy CLI tfvars.
+
+## Client Setup
+
+Examples intentionally fail closed. No live platform/IPAM configuration is
+included. Before enabling intake:
+
+- Supply reviewed `config/platform.json` and `config/ipam.json`. Verify the
+  published private 1.0.2 contract before setting `blueprint_contract_verified`.
+  The local typed snapshot and local-source tests are not proof of that release.
+- Confirm the existing `InfrastructureAutomation` project/GUID, platform HCP
+  team, OAuth client and two distinct ADO reviewer group GUIDs. This root creates
+  application HCP projects, not a replacement Azure DevOps organization/project.
+- Configure `intake_repository_id` with the **LZ Azure Repos** repository GUID.
+  Intake requires `TfsGit` and that exact checkout. Publishing code to GitHub does
+  not create this Azure Repos setup; do not point it at the other team's repo.
+- Approve naming, subscriptions, regions, domains, private agents, separate
+  plan/apply client IDs and narrowly scoped variable-set IDs. Audit inherited HCP
+  teams and global variable sets independently; this root cannot neutralize them.
+- Configure each environment's exact HCP status context/publisher in
+  `hcp_status_check`. `name_template` must contain `{workspace}`. Observe the real
+  `genre` and `author_id`; do not guess them. Policies are blocking by default,
+  reset on changes and cover that environment directory.
+- Supply deployed LAW, hub, DNS and NVA snapshots under `platforms.<env>` with
+  management/connectivity contract version 0.1.0. Policy-managed endpoint DNS
+  requires confirmed central policy and resolution, not a configuration promise.
+- Refresh authoritative complete IPAM within 24 hours by default. Reservations
+  must match appcode, environment, CIDRs and reference exactly. `reserved_ranges`
+  covers external networks; do not duplicate vending allocations there. This
+  package validates reservations but is not a global IPAM allocation service.
 
 Use `examples/request.example.json`: metadata without `environments` goes into
 the application field; each selected environment object goes into its network
-field. The native pipeline form has checkboxes and JSON fields, not a custom UI.
-Requests require explicit subnet count/names/CIDRs (2-64), canonical RFC1918 IPv4,
-containment, no VNet/subnet overlaps, approved subscription/region and a dedicated
-foundation vault. Private-endpoint subnets cannot be delegated; Web integration
-requires at least /26. Initial custom routes/NSG rules and privileged role grants
-are rejected. Runtime resources remain in separate application repositories.
+field. Requests require 2-64 explicit subnets, canonical RFC1918 IPv4, containment,
+non-overlap, approved subscriptions/regions and a dedicated vault. Endpoint subnets
+cannot be delegated; Web integration needs /26 or larger. Initial custom routes,
+NSG rules and privileged grants are rejected. Runtime resources belong elsewhere.
 
 ## Operational Setup
 
-- Keep the existing backend `compeer-terraform-repo-workspace` and its state.
-  Never create another owner or apply this with an empty replacement state.
-  Bind it to protected main and keep auto-apply off. Its execution agent needs
-  Python 3, network access to ADO and the complete checkout including bundles.
-  Seeding requires HCP run/workspace identity and main VCS branch metadata.
-- Existing sensitive `pat_token` authenticates Terraform and the initial commit/
-  policies. It needs the existing repository-management permissions plus policy
-  administration; never expose it to request/PR-validation jobs. Legacy seeding
-  still needs Azure CLI. Spoke seeding does not run the legacy seed pipeline.
-- Register `spoke-vending/pipelines/request.yml` with protected agent pool
-  `platform-vending-protected`, Python 3 and Terraform 1.11.4. Variable group
-  `spoke-vending-intake` supplies a registry-read-only `spokeRegistryReadToken`.
-  Build Service may open request branches/PRs, not approve, merge or bypass them.
-- Register `spoke-vending/pipelines/validate.yml` as a required **Azure Repos build
-  policy**. Require platform/network reviewers, reset votes on source updates,
-  expire validation on target changes, and deny direct-main writes/policy bypass.
-  Include root, modules and spoke-vending paths in that policy. The validation
-  pipeline installs checksum-pinned Terraform and runs the plan-only integration
-  suite as well as request validation; do not enable continue-on-error.
-  Validation gets no write/registry/Azure credentials. Protect generator/config/
-  pipeline changes with their owners. The existing security scan is retained.
-- Repositories, HCP projects and workspaces now have native `prevent_destroy`
-  guards, including legacy assets. Removal/replacement requires a separately
-  reviewed lifecycle change, not a self-service request. Full plan-time input
-  validation is wired into Terraform, not just an optional pipeline step.
-  `scripts/plan_gate.py` remains an additional plan-JSON review control; no hosted
-  HCP run-task service is installed. Do not remove manifests to retire apps.
-  The existing workspace state lock serializes applies; use current-main plans
-  and refresh IPAM before each approval. It cannot serialize external IPAM writers.
-- `modules/repo/policies.tf` manages the two-approver policy, one independently
-  blocking policy per reviewer group, and the required HCP status for each
-  selected environment. Drift remains visible in Terraform. The seed script
-  does not write competing REST policies. Administrators must still deny bypass/
-  direct pushes and verify the real HCP publisher before handing repos to teams.
-  The legacy generated validation pipeline is intentionally not created for
-  blueprint-only repos because its YAML/runtime scaffold was not in the ZIP.
-- IAM creates exact phase-scoped OIDC subjects:
-  `organization:<org>:project:<project>:workspace:<workspace>:run_phase:plan`
-  and `...:run_phase:apply`. Confirm scoped Azure deployment and constrained
-  role-assignment permissions. No Entra federation, Azure RBAC or central hub
-  attachment is provisioned by bootstrap. Do not default to Owner.
-  The root `vended_foundations` output exposes workspace IDs and exact subjects
-  for this handoff without granting IAM permissions.
-  Each reviewed bundle also contains `platform-handoff.json` with the exact
-  subjects, public client IDs, subscription, reservation/CIDRs/subnets and platform
-  snapshot for the existing IAM/connectivity owners. It grants no permissions
-  and does not create competing identity or central-network resources.
+An administrator must create a **new, empty** HCP workspace with the exact name
+above. Configure protected-main VCS against the LZ Azure Repos repository and:
 
-`queue_all_runs=false`, `auto_apply=false`, no destroy plans, and no broad state
-sharing are explicit for the new profile. Platform manually queues the first
-run after IAM, inherited HCP policy/access, agent access, DNS and checks are ready.
+- Working directory:
+  `azure-terraform/alz-module-catalog/implementations/spoke-vending/bootstrap`
+- Trigger patterns: the **whole package**, for example
+  `/azure-terraform/alz-module-catalog/implementations/spoke-vending/**/*`.
+  Bootstrap-only triggers miss sibling requests/manifests/config/bundles/scripts.
+- Terraform 1.11.4; auto-apply off; no destroy plans or broad state sharing.
+  Use a protected private agent with Python **3.9+**, complete repository checkout
+  and access to ADO/HCP APIs. Do not provide Azure deployment credentials here.
+- A scoped HCP management token for the TFE provider and a sensitive Terraform
+  `pat_token` for ADO repository creation, initial commit and policy administration.
+  Never expose these bootstrap write credentials to intake or validation jobs.
+  Seeding requires HCP run ID, exact workspace slug and main VCS branch metadata.
 
-## Lifecycle and Verification
+Register this package's `pipelines/request.yml` with `platform-vending-protected`,
+Python 3.9+ and Terraform 1.11.4. Its protected variable group
+`spoke-vending-intake` supplies registry-read-only `spokeRegistryReadToken` and
+directory-read-only `spokeDirectoryReadToken` (`HCP_DIRECTORY_TOKEN`). The latter
+needs complete org visibility, not HCP write access. Build Service can create
+request branches/PRs, not approve/merge/bypass. Secrets are never request fields.
 
-Initialization is an optimistic, atomic commit to the exact Terraform repository
-ID/project/name. An unmarked target is accepted only with a single parentless
-Clean initialization on main containing README/.gitignore only. The marker binds
-the request and initial bundle hashes. Retry verifies it and preserves later
-team changes. Extra branches, a different marker or unmarked team commits stop
-for administrator review. No force pushes, file resources or REST repo creation.
-Intake creates its request branch and commit atomically. A retry after a lost PR
-response verifies the exact branch diff/content and returns the active PR, or
-resumes PR creation without overwriting the branch. Unrelated changes or a stale
-base require manual review/rebase.
+Register `pipelines/validate.yml` as a required **Azure Repos build policy** over
+the whole package. Require platform/network reviewers, reset votes on source
+updates, expire validation on target changes and deny direct main writes/bypass.
+Validation receives no registry, HCP, ADO write or Azure credentials. Protect
+generator/config/pipeline changes with their owners. The checksum-pinned local
+mock suite is required, not continue-on-error.
 
-Two child-module `moved` blocks preserve existing branch/build-definition state
-when adding optional creation. The seed trigger retains its original address and
-legacy timestamp ignore. The older Calm Services move destinations explicitly
-include `[0]` to avoid a cycle with those child moves. Review a fresh live plan: existing resources must not
-be deleted, replaced, reseeded, or assigned the spoke profile. Local mock tests
-cannot establish live state migration safety.
+The repo module installs two-approver review, an independent required policy per
+reviewer group and required HCP status checks per selected environment. The seed
+script does not compete with Terraform by writing REST policies. Administrators
+must still enforce denial of direct pushes/bypass and test the real publisher.
 
-New intake is additive only. Environment activation, renaming, retirement,
-address changes and updating already-vended apps need separate reviewed lifecycle
-changes. Vending never rewrites generated repositories after initialization.
+IAM creates the plan/apply OIDC subjects and constrained Azure RBAC from
+`platform-handoff.json` and `vended_foundations`. Neither output grants access.
+Bootstrap creates no Entra federation, Azure RBAC or central hub attachment;
+these remain with IAM/connectivity owners. Do not default to Owner. Selected
+workspaces explicitly disable auto-apply/destroy plans/broad state sharing; queue
+the first run only after permissions, policies, DNS, routing and agents are ready.
 
-From the integrated bootstrap root:
+## Retry and Verification
+
+Initial seeding uses an optimistic atomic commit to the exact Terraform-owned
+repo ID/name/project. Only pristine single-commit main with README/.gitignore is
+accepted without an ownership marker. The marker binds state scope, request and
+initial hashes. Retries preserve later team changes. Unmarked edits, another
+marker or extra initial branches stop for review. No force pushes or REST repo
+creation. Intake retries verify the existing request branch before returning or
+opening its PR; unrelated/stale changes are never overwritten.
+
+From this package directory:
 
 ```sh
-python3 -m unittest discover -s spoke-vending/tests -v
-terraform init -backend=false
-terraform validate
-terraform test
-python3 tests/verify_integration.py
-python3 spoke-vending/scripts/readiness.py --output readiness.local.json
+python3 -B -m unittest discover -s tests -v
+terraform -chdir=bootstrap fmt -check -recursive
+python3 -B tests/verify_bootstrap.py
+python3 -B tests/verify_generated.py
+python3 -B scripts/readiness.py --output readiness.local.json
 ```
 
-The readiness command is intentionally offline and returns exit code 2 while
-live gates remain unverified. It never turns local tests, populated configuration
-or a checked checkbox into evidence of a successful deployment. The generated
-report names the remaining owners/evidence for private registry, branch/HCP
-controls, IAM/inherited access, networking/DNS and a pilot/no-change second plan.
-The integration suite runs the real read-only plan validator and includes an
-expected rejection of a deliberately tampered bundle. All provider writes and
-seed provisioners remain mocked or unexecuted.
+Bootstrap tests copy only this package into a temporary directory, remove the
+cloud binding **only in that copy**, use mock resource providers, and execute the
+real read-only plan validator. They include negative tamper/scope checks and an
+empty-ledger plan. Provisioners never run. Generated-root tests use the native
+catalogue blueprint in temporary test copies only. They do not change deployment
+pins. Production locks retain official Linux amd64/macOS arm64 provider hashes.
 
-The catalogue additionally tests four generated roots against its native local
-blueprint. Neither those tests nor mocks verify private registry 1.0.2, actual
-permissions, DNS, connectivity or successful Azure deployment. Complete a pilot,
-retry/policy tests, first apply and a no-change second plan before rollout.
-
-On macOS, the downloaded TFE 0.82.0 executable was blocked by the host. Local
-plan tests used an isolated temporary copy with a local execution signature;
-the deliverable retains official registry checksums for Linux amd64 and macOS
-arm64, with no modified provider binary or test checksum. No live provider
-authentication, bootstrap apply or seed provisioner was used in these tests.
-
-References: [HCP run metadata](https://developer.hashicorp.com/terraform/enterprise/workspaces/run/run-environment),
-[Azure Git atomic pushes](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pushes/create?view=azure-devops-rest-7.1),
-[HCP workspace settings](https://registry.terraform.io/providers/hashicorp/tfe/0.82.0/docs/resources/workspace_settings),
-[Terraform status policies](https://registry.terraform.io/providers/microsoft/azuredevops/0.11.0/docs/resources/branch_policy_status_check),
-[Terraform external-data runtime requirements](https://registry.terraform.io/providers/hashicorp/external/2.3.5/docs/data-sources/external).
+Readiness is deliberately offline and exits 2 while live gates are unverified.
+Before rollout, record real private-registry validation, branch/access policy
+tests, new-resource bootstrap apply, IAM/network/DNS checks, pilot spoke apply,
+failure retry and a no-change second plan. Local tests cannot establish these.

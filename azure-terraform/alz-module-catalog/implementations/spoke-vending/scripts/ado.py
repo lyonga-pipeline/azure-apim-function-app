@@ -24,7 +24,7 @@ class Client:
             ).decode()
         )
 
-    def call(self, path, method="GET", body=None):
+    def call(self, path, method="GET", body=None, allow_not_found=False):
         separator = "&" if "?" in path else "?"
         url = self.base + path + separator + "api-version=7.1"
         headers = {
@@ -46,6 +46,8 @@ class Client:
                     data = response.read()
                     return json.loads(data) if data else {}
             except HTTPError as exc:
+                if method == "GET" and allow_not_found and exc.code == 404:
+                    return None
                 # Retrying writes blindly can duplicate operations after an uncertain response.
                 if method == "GET" and exc.code in (429, 502, 503, 504) and attempt < 3:
                     time.sleep(min(int(exc.headers.get("Retry-After", "2")), 20))
@@ -55,13 +57,9 @@ class Client:
                 ) from None
 
     def repo(self, name):
-        matches = [
-            repo
-            for repo in self.call("git/repositories")["value"]
-            if repo["name"].lower() == name.lower()
-        ]
-        require(len(matches) <= 1, "Ambiguous repository name")
-        return matches[0] if matches else None
+        return self.call(
+            f'git/repositories/{quote(name, safe="")}', allow_not_found=True
+        )
 
     def push(self, repository_id, branch, old_id, files, message, edit_paths=()):
         return self.call(
@@ -211,6 +209,6 @@ class Client:
                 "sourceRefName": branch,
                 "targetRefName": "refs/heads/main",
                 "title": f"Vend spoke foundation: {appcode}",
-                "description": "## Approval checklist\n- [ ] IPAM allocation/reference and overlap evidence reviewed\n- [ ] Environment subscriptions and naming approved\n- [ ] Subnet sizing/delegation and DNS owner reviewed\n- [ ] Services, costs, owner and tags approved\n- [ ] Blueprint release and generated roots reviewed\n- [ ] platform-handoff.json assigned to IAM and connectivity owners\n\nMerge makes the request available to the existing bootstrap plan; an approved HCP apply provisions the repository/project/workspaces. Azure spoke applies remain separate approvals. Checklist text is evidence, not authorization; blocking policies enforce reviews.\n",
+                "description": "## Approval checklist\n- [ ] IPAM allocation/reference and overlap evidence reviewed\n- [ ] Environment subscriptions and naming approved\n- [ ] Subnet sizing/delegation and DNS owner reviewed\n- [ ] Services, costs, owner and tags approved\n- [ ] Blueprint release and generated roots reviewed\n- [ ] platform-handoff.json assigned to IAM and connectivity owners\n\nMerge makes this new request available to the dedicated self-service bootstrap plan; an approved HCP apply provisions its repository/project/workspaces in separate state. Existing resources are never adopted. Azure spoke applies remain separate approvals. Checklist text is evidence, not authorization; blocking policies enforce reviews.\n",
             },
         )

@@ -28,7 +28,14 @@ def validate_registry_roots(files):
         key: value
         for key, value in os.environ.items()
         if not key.startswith(("SYSTEM_", "ARM_", "TFC_AZURE_"))
-        and key not in ("TFE_TOKEN", "REQUEST_JSON", "APPLICATION_JSON")
+        and key
+        not in (
+            "TFE_TOKEN",
+            "HCP_DIRECTORY_TOKEN",
+            "AZURE_DEVOPS_EXT_PAT",
+            "REQUEST_JSON",
+            "APPLICATION_JSON",
+        )
     }
     environment["TF_TOKEN_app_terraform_io"] = os.environ["TFE_TOKEN"]
     environment["TF_IN_AUTOMATION"] = "true"

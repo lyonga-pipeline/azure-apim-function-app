@@ -12,7 +12,9 @@ import subprocess
 import tempfile
 
 from test_vending import ROOT, fixture
-from vending import BLUEPRINT, render
+from vending import render
+
+BLUEPRINT = ROOT.parents[1] / "patterns/terraform-azurerm-compeer-spoke-landing-zone"
 
 
 def run(*args, cwd):

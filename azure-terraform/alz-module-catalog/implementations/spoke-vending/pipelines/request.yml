@@ -53,6 +53,7 @@ jobs:
         env:
           SYSTEM_ACCESSTOKEN: $(System.AccessToken)
           TFE_TOKEN: $(spokeRegistryReadToken)
+          HCP_DIRECTORY_TOKEN: $(spokeDirectoryReadToken)
           APPLICATION_JSON: ${{ parameters.application }}
           DEV_SELECTED: ${{ parameters.dev }}
           TEST_SELECTED: ${{ parameters.test }}

@@ -20,8 +20,7 @@ steps:
       unzip -oq "$directory/terraform.zip" -d "$directory"
       echo "##vso[task.prependpath]$directory"
     displayName: Install checksum-pinned Terraform for no-write plan tests
-  # This package is registered only after installation in the existing bootstrap repo.
-  - script: python3 tests/verify_integration.py
-    displayName: Validate integrated legacy and spoke profiles with mocked providers
+  - script: python3 azure-terraform/alz-module-catalog/implementations/spoke-vending/tests/verify_bootstrap.py
+    displayName: Validate self-contained bootstrap and ownership boundaries with mocks
     env:
       TF_CLI_CONFIG_FILE: /dev/null
