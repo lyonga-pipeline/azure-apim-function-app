@@ -25,5 +25,19 @@
     "uat": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},
     "prod": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}}
   },
-  "platforms": {}
+  "platforms": {},
+  "application_infrastructure": {
+    "repository_name_template": "compeer-terraform-{app_name}-app-infrastructure",
+    "workspace_name_template": "{appcode}-{environment}-app-infrastructure",
+    "required_reviewer_group_ids": ["REPLACE_PLATFORM_GROUP_ID", "REPLACE_APPLICATION_GROUP_ID"],
+    "patterns": {
+      "resource-services": {"source": "REPLACE_PUBLISHED_2_0_REGISTRY_SOURCE", "approved_versions": [], "contract_verified": false, "dns_ownership_verified": false}
+    },
+    "environments": {
+      "dev": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},
+      "test": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},
+      "uat": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},
+      "prod": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}}
+    }
+  }
 }

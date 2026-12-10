@@ -122,6 +122,7 @@ def validate(request, config, inventory, others=(), now=None):
             "dr_tier",
             "environments",
             "release",
+            "application_infrastructure",
         ),
         (
             "schema_version",
@@ -531,6 +532,9 @@ def validate(request, config, inventory, others=(), now=None):
             bool(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release["version"])),
             "Pin a stable exact blueprint version",
         )
+    from app_infra import validate as validate_application
+
+    validate_application(request, config)
     return request
 
 
@@ -568,12 +572,25 @@ def names(request, config):
         len(set(result["workspaces"].values())) == 4,
         "Workspace naming must include environment",
     )
+    from app_infra import enabled, naming
+
+    if enabled(request):
+        result["application_infrastructure"] = naming(request, config)
+        app = result["application_infrastructure"]
+        require(
+            app["repository"] != result["repository"],
+            "Application and networking repositories must be distinct",
+        )
+        require(
+            not (set(app["workspaces"].values()) & set(result["workspaces"].values())),
+            "Application and networking workspace names must be distinct",
+        )
     return result
 
 
 def handoff(request, config):
     naming = names(request, config)
-    return {
+    result = {
         "schema_version": 1,
         "appcode": request["appcode"],
         "request_sha256": digest(request),
@@ -612,6 +629,11 @@ def handoff(request, config):
             for env, spec in request["environments"].items()
         },
     }
+    from app_infra import enabled, handoff as application_handoff
+
+    if enabled(request):
+        result["application_infrastructure"] = application_handoff(request, config)
+    return result
 
 
 def render(request, config):
@@ -620,7 +642,7 @@ def render(request, config):
         "Resolve and pin the registry release before generating a PR",
     )
     naming = names(request, config)
-    contract = ROOT / "contracts/blueprint-variables.tf"
+    contract = ROOT / "contracts/blueprint-variables.tf.snapshot"
     require(
         contract.is_file(), "The self-contained blueprint contract snapshot is missing"
     )
@@ -718,6 +740,15 @@ def render(request, config):
             f'output "{name}" {{\n  value = module.blueprint.{name}\n}}\n'
             for name in output_names
         )
+    from app_infra import PREFIX, enabled, render as render_application
+
+    if enabled(request):
+        files.update(
+            {
+                PREFIX + path: content
+                for path, content in render_application(request, config).items()
+            }
+        )
     return files
 
 
@@ -738,7 +769,7 @@ def bootstrap_application(request, config):
             "agent_pool_id": profile["agent_pool_id"] if selected else None,
             "branch": "main",
         }
-    return {
+    result = {
         "organization_name": config["hcp_organization"],
         "ado_organization": config["ado_organization"],
         "project_id": config["ado_project_id"],
@@ -777,6 +808,11 @@ def bootstrap_application(request, config):
             }
         },
     }
+    from app_infra import bootstrap, enabled
+
+    if enabled(request):
+        result["application_infrastructure"] = bootstrap(request, config)
+    return result
 
 
 def build_all(root, config, inventory):
@@ -794,12 +830,25 @@ def build_all(root, config, inventory):
     result = {}
     generated = [names(request, config) for request in requests]
     for field in ("repository", "project"):
+        entries = [entry[field] for entry in generated]
+        if field == "repository":
+            entries += [
+                entry["application_infrastructure"][field]
+                for entry in generated
+                if "application_infrastructure" in entry
+            ]
         require(
-            len({entry[field] for entry in generated}) == len(generated),
+            len(set(entries)) == len(entries),
             f"Naming template produces duplicate {field} names",
         )
     workspace_names = [
         name for entry in generated for name in entry["workspaces"].values()
+    ]
+    workspace_names += [
+        name
+        for entry in generated
+        if "application_infrastructure" in entry
+        for name in entry["application_infrastructure"]["workspaces"].values()
     ]
     require(
         len(set(workspace_names)) == len(workspace_names),
@@ -826,8 +875,12 @@ def main():
     if args.command == "bootstrap-inputs":
         require(args.output is not None, "--output required")
         args.output.write_text(json.dumps(result, indent=2) + "\n")
+    count = sum(
+        8 if "application_infrastructure" in application else 4
+        for application in result["applications"].values()
+    )
     print(
-        f'Validated {len(result["applications"])} applications; four isolated workspaces per application'
+        f'Validated {len(result["applications"])} applications; {count} isolated workspaces'
     )
 
 

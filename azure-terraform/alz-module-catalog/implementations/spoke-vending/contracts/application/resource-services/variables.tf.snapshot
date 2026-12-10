@@ -1,0 +1,106 @@
+variable "location" {
+  type = string
+}
+variable "resource_group_name" {
+  description = "Existing workload resource group, owned outside this pattern."
+  type        = string
+}
+variable "tenant_id" {
+  type = string
+}
+variable "owner" {
+  description = "Workspace that owns resources created by this pattern."
+  type        = string
+  validation {
+    condition     = trimspace(var.owner) != ""
+    error_message = "An owning workspace is required."
+  }
+}
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
+variable "identities" {
+  description = "Explicit create or existing mode. Reuse is a read-only Azure lookup."
+  type = map(object({
+    enabled                      = optional(bool, true)
+    tags                         = optional(map(string), {})
+    mode                         = string
+    name                         = string
+    existing_resource_group_name = optional(string)
+    existing_owner               = optional(string)
+  }))
+  default = {}
+  validation {
+    condition = alltrue([for v in values(var.identities) :
+      !v.enabled || (contains(["create", "existing"], v.mode) &&
+        (v.mode == "create" ? v.existing_resource_group_name == null && v.existing_owner == null :
+      try(trimspace(v.existing_resource_group_name) != "" && trimspace(v.existing_owner) != "", false)))
+    ])
+    error_message = "Select create, or existing with its resource group and owner; do not mix ownership modes."
+  }
+}
+variable "storage_accounts" {
+  type = map(object({
+    enabled                      = optional(bool, true)
+    tags                         = optional(map(string), {})
+    manage_access                = optional(bool, false)
+    mode                         = string
+    name                         = string
+    existing_resource_group_name = optional(string)
+    existing_owner               = optional(string)
+    replication_type             = optional(string, "ZRS")
+    containers                   = optional(set(string), [])
+    retention_days               = optional(number, 30)
+    private_endpoints = optional(map(object({
+      name                = string
+      subnet_id           = string
+      private_dns_zone_id = string
+    })), {})
+  }))
+  default = {}
+  validation {
+    condition = alltrue([for v in values(var.storage_accounts) :
+      !v.enabled || (contains(["create", "existing"], v.mode) &&
+        (v.mode == "create" ? v.existing_resource_group_name == null && v.existing_owner == null && length(v.private_endpoints) > 0 :
+        try(trimspace(v.existing_resource_group_name) != "" && trimspace(v.existing_owner) != "" && length(v.private_endpoints) == 0 && length(v.containers) == 0, false)) &&
+      alltrue([for service in keys(v.private_endpoints) : contains(["blob", "queue", "table", "file"], service)]))
+    ])
+    error_message = "Created storage requires private endpoints (blob/queue/table/file). Existing storage requires its owner/RG and no managed endpoints here."
+  }
+}
+variable "key_vaults" {
+  type = map(object({
+    enabled                      = optional(bool, true)
+    tags                         = optional(map(string), {})
+    manage_access                = optional(bool, false)
+    mode                         = string
+    name                         = string
+    existing_resource_group_name = optional(string)
+    existing_owner               = optional(string)
+    sku_name                     = optional(string, "standard")
+    retention_days               = optional(number, 90)
+    private_endpoint = optional(object({
+      name                = string
+      subnet_id           = string
+      private_dns_zone_id = string
+    }))
+  }))
+  default = {}
+  validation {
+    condition = alltrue([for v in values(var.key_vaults) :
+      !v.enabled || (contains(["create", "existing"], v.mode) &&
+        (v.mode == "create" ? v.existing_resource_group_name == null && v.existing_owner == null && v.private_endpoint != null :
+      try(trimspace(v.existing_resource_group_name) != "" && trimspace(v.existing_owner) != "" && v.private_endpoint == null, false)))
+    ])
+    error_message = "Created vault requires an endpoint; existing vault requires its owner/RG and no managed endpoint here."
+  }
+}
+variable "monitoring" {
+  description = "Select the sole diagnostics writer. Terraform attaches created vaults and storage service logs to the existing central LAW."
+  type        = object({ log_analytics_workspace_id = string, diagnostics_owner = string })
+  validation {
+    condition     = contains(["terraform", "policy"], var.monitoring.diagnostics_owner)
+    error_message = "Select terraform or policy for diagnostics ownership."
+  }
+}

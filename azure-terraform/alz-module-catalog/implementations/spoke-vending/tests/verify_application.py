@@ -1,0 +1,151 @@
+"""Validate all 2.0 consumer interfaces and guarded plans in temporary copies only."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+from test_app_infra import app_fixture
+from test_vending import ROOT
+from app_infra import PATTERNS, PREFIX
+from vending import names, render
+from verify_bootstrap import run_case, write_json
+
+NATIVE = ROOT.parents[1] / "module-composition-2.0/patterns"
+MOCKS = 'mock_provider "azurerm" {}\nmock_provider "azapi" {}\n'
+
+
+def run(root, *arguments):
+    environment = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith(("ARM_", "TFC_", "TF_TOKEN_", "SYSTEM_"))
+        and key not in ("TFE_TOKEN", "HCP_DIRECTORY_TOKEN", "AZURE_DEVOPS_EXT_PAT")
+    }
+    result = subprocess.run(
+        ["terraform", *arguments, "-no-color"],
+        cwd=root,
+        env=environment,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        raise RuntimeError(str(root) + "\n" + result.stdout + result.stderr)
+    return result.stdout
+
+
+def main():
+    validations = 0
+    with tempfile.TemporaryDirectory(prefix="compeer-app-roots-") as folder:
+        for pattern in PATTERNS:
+            environments = (
+                ("dev", "test", "uat", "prod")
+                if pattern == "resource-services"
+                else ("dev",)
+            )
+            request, config, _ = app_fixture(environments, pattern=pattern)
+            if pattern != "resource-services":
+                request["application_infrastructure"]["environments"]["dev"][
+                    "inputs"
+                ] = {}
+            files = render(request, config)
+            for env in environments:
+                root = Path(folder).resolve() / pattern / env
+                prefix = PREFIX + f"environments/{env}/"
+                for path, content in files.items():
+                    if not path.startswith(prefix) or path.endswith("backend.tf.json"):
+                        continue
+                    target = root / path[len(prefix) :]
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(content)
+                # Deployment pins stay untouched; only these test copies use native modules.
+                main_file = root / "main.tf.json"
+                module = json.loads(main_file.read_text())
+                module["module"]["application"]["source"] = os.path.relpath(
+                    NATIVE / pattern, root
+                )
+                del module["module"]["application"]["version"]
+                write_json(main_file, module)
+                run(root, "init", "-backend=false", "-input=false")
+                run(root, "validate")
+                validations += 1
+                if pattern != "resource-services":
+                    continue
+                subscription = request["environments"][env]["subscription_id"]
+                foundation = {
+                    "workspace": names(request, config)["workspaces"][env],
+                    "contract_version": "0.1.0",
+                    "resource_group_id": f"/subscriptions/{subscription}/resourceGroups/demo-{env}",
+                    "evidence_reference": "fixture-approved-pilot",
+                }
+                auth = {
+                    "default": {
+                        "client_id_file_path": "mock-client-file",
+                        "oidc_token_file_path": "mock-token-file",
+                    },
+                    "aliases": {},
+                }
+                ready = {
+                    "foundation_ready": True,
+                    "foundation_contract": foundation,
+                    "tfc_azure_dynamic_credentials": auth,
+                }
+                tests = MOCKS + run_case(
+                    "blocked_until_foundation_and_iam_review",
+                    None,
+                    {"foundation_ready": False},
+                    expected=["terraform_data.foundation_guard"],
+                )
+                tests += run_case(
+                    "approved_matching_environment",
+                    None,
+                    ready,
+                    [
+                        "output.deployment_context.environment == " + json.dumps(env),
+                        "length(module.application.identities) == 1",
+                        "var.owner == "
+                        + json.dumps(
+                            names(request, config)["application_infrastructure"][
+                                "workspaces"
+                            ][env]
+                        ),
+                    ],
+                )
+                for label, changes in {
+                    "reject_other_foundation_workspace": {
+                        "foundation_contract": {
+                            **foundation,
+                            "workspace": "another-prod-workspace",
+                        }
+                    },
+                    "reject_other_subscription": {
+                        "foundation_contract": {
+                            **foundation,
+                            "resource_group_id": "/subscriptions/00000000-0000-4000-8000-000000000999/resourceGroups/other",
+                        }
+                    },
+                    "reject_missing_hcp_credentials": {
+                        "tfc_azure_dynamic_credentials": None
+                    },
+                    "reject_networking_owner": {
+                        "owner": names(request, config)["workspaces"][env]
+                    },
+                }.items():
+                    tests += run_case(
+                        label,
+                        None,
+                        {**ready, **changes},
+                        expected=["terraform_data.foundation_guard"],
+                    )
+                (root / "tests").mkdir()
+                (root / "tests/app.tftest.hcl").write_text(tests)
+                run(root, "test")
+                print(f"{env}: six guarded app-root plans passed", flush=True)
+    print(
+        f"{validations} generated consumer validations across all 11 patterns and 24 app-root mock plans passed; no live deployment or registry fallback."
+    )
+
+
+if __name__ == "__main__":
+    main()

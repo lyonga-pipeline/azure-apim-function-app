@@ -17,6 +17,7 @@ variable "workspace" {
       variable_set_ids = optional(list(string), [])
       plan_client_id   = optional(string)
       apply_client_id  = optional(string)
+      team_id          = optional(string)
     }))
   })
   validation {
@@ -26,7 +27,7 @@ variable "workspace" {
         settings.branch == "main" && (settings.selected ? (
           settings.agent_pool_id != null && settings.plan_client_id != null && settings.apply_client_id != null
           ) : (
-          settings.agent_pool_id == null && length(settings.variable_set_ids) == 0 && settings.plan_client_id == null && settings.apply_client_id == null
+          settings.agent_pool_id == null && length(settings.variable_set_ids) == 0 && settings.plan_client_id == null && settings.apply_client_id == null && settings.team_id == null
         ))
       ])
     )

@@ -70,7 +70,7 @@ class LocalBootstrapTests(unittest.TestCase):
             (root / "main.tf")
             .read_text()
             .count("depends_on = [terraform_data.ownership_guard]"),
-            3,
+            5,
         )
 
     def test_foreign_manifest_is_rejected_without_network(self):

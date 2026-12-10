@@ -61,7 +61,7 @@ Application `create` switches apply only to new, dedicated dependencies. `existi
 
 ## Initial Deployment Sequence
 
-The [Git-based spoke vending implementation](../../implementations/spoke-vending/README.md) provides the platform-side request form, validation, generated foundation repository and HCP project/four-workspace bootstrap. It calls the published spoke blueprint only; application 2.0 roots remain separate consumers.
+The [Git-based spoke vending implementation](../../implementations/spoke-vending/README.md) provides the platform-side request form, validation, generated foundation repository and HCP project/four-workspace bootstrap. Its optional application-infrastructure switch defaults off. When enabled for a new request, it additionally creates an application repository and four application workspaces in the same HCP project, using separately scoped deployment identities and workspace-only application team grants. Application roots consume an approved pinned 2.0 pattern and remain gated on the foundation output contract; no existing state is adopted and no Azure infrastructure is applied by bootstrap.
 
 1. Platform approves application/environment scope, address allocation, foundation configuration, owners and deployment identities.
 2. Foundation workspace provisions or updates the existing blueprint and publishes approved nonsecret IDs and contract version. Never publish secret values or give full state access just to share IDs.

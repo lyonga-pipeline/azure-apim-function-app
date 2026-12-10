@@ -1,0 +1,17 @@
+{
+  "pattern": "resource-services",
+  "environments": {
+    "dev": {
+      "inputs": {
+        "resource_group_name": "REPLACE_APPROVED_FOUNDATION_RESOURCE_GROUP",
+        "identities": {},
+        "storage_accounts": {},
+        "key_vaults": {},
+        "monitoring": {
+          "log_analytics_workspace_id": "/subscriptions/00000000-0000-4000-8000-000000000009/resourceGroups/monitor/providers/Microsoft.OperationalInsights/workspaces/central",
+          "diagnostics_owner": "policy"
+        }
+      }
+    }
+  }
+}

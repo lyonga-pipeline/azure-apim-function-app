@@ -54,6 +54,12 @@ def audit(root):
             "evidence": "Real pinned module init/validate; local-source tests are insufficient.",
         },
         {
+            "check": "optional_application_infrastructure",
+            "status": "not_verified",
+            "owner": "application/platform/IAM",
+            "evidence": "If selected: published pinned 2.0 pattern, two distinct repos/eight states in one HCP project, app/environment/phase-scoped principals, workspace-only app-team grants, approved foundation_contract, HCP agent 1.12+ credential-file injection for AzureRM/AzAPI, app pilot and no-change second plan. Not applicable when the option is off.",
+        },
+        {
             "check": "bootstrap_and_branch_controls",
             "status": "not_verified",
             "owner": "platform/ADO administrators",

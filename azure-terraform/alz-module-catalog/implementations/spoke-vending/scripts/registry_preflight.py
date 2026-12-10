@@ -35,6 +35,7 @@ def validate_registry_roots(files):
             "AZURE_DEVOPS_EXT_PAT",
             "REQUEST_JSON",
             "APPLICATION_JSON",
+            "APPLICATION_INFRASTRUCTURE_JSON",
         )
     }
     environment["TF_TOKEN_app_terraform_io"] = os.environ["TFE_TOKEN"]
@@ -42,22 +43,30 @@ def validate_registry_roots(files):
     with tempfile.TemporaryDirectory(prefix="spoke-registry-preflight-") as folder:
         root = Path(folder)
         for path, content in files.items():
-            if path.endswith("/backend.tf"):
+            if path.endswith(("/backend.tf", "/backend.tf.json")):
                 continue
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
-        for main in sorted(root.glob("environments/*/main.tf")):
+        consumers = sorted(
+            {
+                main.parent
+                for main in [*root.rglob("main.tf"), *root.rglob("main.tf.json")]
+            }
+        )
+        for directory in consumers:
             for args in (
                 ["init", "-backend=false", "-input=false", "-no-color"],
                 ["validate", "-no-color"],
             ):
                 subprocess.run(
                     ["terraform", *args],
-                    cwd=main.parent,
+                    cwd=directory,
                     env=environment,
                     check=True,
                 )
         # Publish only nonsecret provider checksums with the reviewed roots.
-        for lock in root.glob("environments/*/.terraform.lock.hcl"):
-            files[lock.relative_to(root).as_posix()] = lock.read_text()
+        for directory in consumers:
+            lock = directory / ".terraform.lock.hcl"
+            if lock.is_file():
+                files[lock.relative_to(root).as_posix()] = lock.read_text()

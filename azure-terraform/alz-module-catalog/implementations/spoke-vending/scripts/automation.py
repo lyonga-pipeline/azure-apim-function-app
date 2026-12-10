@@ -11,6 +11,11 @@ from urllib.request import Request, urlopen
 from ado import Client
 from registry_preflight import validate_registry_roots
 from ownership import assert_new_resources
+from app_infra import (
+    PREFIX,
+    enabled as application_enabled,
+    profile as application_profile,
+)
 from vending import (
     ROOT,
     bootstrap_application,
@@ -66,6 +71,30 @@ def verify_bundle(root, request):
     return files, manifest
 
 
+def repository_bundle(files, manifest, kind):
+    require(kind in ("foundation", "application"), "Unknown repository seed kind")
+    if kind == "application":
+        require(
+            "application_infrastructure" in manifest["names"],
+            "Application repository was not approved",
+        )
+        selected = {
+            path[len(PREFIX) :]: content
+            for path, content in files.items()
+            if path.startswith(PREFIX)
+        }
+        repository = manifest["names"]["application_infrastructure"]["repository"]
+    else:
+        selected = {
+            path: content
+            for path, content in files.items()
+            if not path.startswith(PREFIX)
+        }
+        repository = manifest["names"]["repository"]
+    require(bool(selected), "Approved repository seed cannot be empty")
+    return selected, repository
+
+
 def intake(root, config, inventory):
     require(
         os.environ.get("BUILD_REPOSITORY_PROVIDER") == "TfsGit",
@@ -79,6 +108,10 @@ def intake(root, config, inventory):
     require(
         "release" not in request, "Release selection belongs to platform automation"
     )
+    require(
+        "release" not in request.get("application_infrastructure", {}),
+        "Application pattern release selection belongs to platform automation",
+    )
     validate(
         request,
         config,
@@ -91,6 +124,17 @@ def intake(root, config, inventory):
         "source": config["blueprint_source"],
         "version": latest_approved(config, published_versions(config)),
     }
+    if application_enabled(request):
+        approved = application_profile(request, config)
+        selection = {
+            **config,
+            "blueprint_source": approved["source"],
+            "approved_blueprint_versions": approved["approved_versions"],
+        }
+        request["application_infrastructure"]["release"] = {
+            "source": approved["source"],
+            "version": latest_approved(selection, published_versions(selection)),
+        }
     # Freeze the creation date in generated content for stable tagging.
     config = {**config, "request_created_on": dt.date.today().isoformat()}
     files = render(request, config)
@@ -176,6 +220,15 @@ def verify(root, config, inventory, check_published=None):
                 request["release"]["version"] in versions,
                 "Pinned blueprint release is not published",
             )
+            if application_enabled(request):
+                release = request["application_infrastructure"]["release"]
+                require(
+                    release["version"]
+                    in published_versions(
+                        {**config, "blueprint_source": release["source"]}
+                    ),
+                    "Pinned 2.0 app pattern release is not published",
+                )
     return result
 
 
@@ -211,17 +264,22 @@ def main():
             "Terraform request digest differs from reviewed request",
         )
         files, manifest = verify_bundle(args.root, request)
+        kind = os.environ.get("SPOKE_REPOSITORY_KIND", "foundation")
+        files, repository_name = repository_bundle(files, manifest, kind)
+        marker = {
+            "appcode": appcode,
+            "request_sha256": digest(request),
+            "initial_files_sha256": digest(files),
+            "bootstrap_state": bootstrap_scope(config),
+        }
+        if kind == "application":
+            marker["repository_kind"] = kind
         client = Client(config["ado_organization"], config["ado_project"])
         repo = client.seed_existing(
             os.environ["SPOKE_REPOSITORY_ID"],
-            manifest["names"]["repository"],
+            repository_name,
             files,
-            {
-                "appcode": appcode,
-                "request_sha256": digest(request),
-                "initial_files_sha256": digest(files),
-                "bootstrap_state": bootstrap_scope(config),
-            },
+            marker,
             config["ado_project_id"],
         )
         print(

@@ -65,3 +65,19 @@ resource "tfe_variable" "federated_credentials" {
   value        = each.value.value
   category     = "env"
 }
+
+# Application teams receive only selected application workspace grants, never project grants.
+resource "tfe_team_access" "application" {
+  for_each     = { for env, settings in var.workspace.environment_settings : env => settings if settings.selected && settings.team_id != null }
+  team_id      = each.value.team_id
+  workspace_id = tfe_workspace.workspace[each.key].id
+  permissions {
+    runs              = "apply"
+    variables         = "read"
+    state_versions    = "read-outputs"
+    sentinel_mocks    = "none"
+    workspace_locking = true
+    run_tasks         = false
+    policy_overrides  = false
+  }
+}

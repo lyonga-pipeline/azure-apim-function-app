@@ -38,6 +38,14 @@ parameters:
     displayName: Prod network/services JSON
     type: string
     default: '{}'
+  - name: includeApplicationInfrastructure
+    displayName: Include app-infra repo and four additional HCP workspaces
+    type: boolean
+    default: false
+  - name: applicationInfrastructure
+    displayName: 'App infrastructure JSON: approved pattern and selected-environment inputs'
+    type: string
+    default: '{}'
 pool:
   name: platform-vending-protected
 variables:
@@ -63,3 +71,5 @@ jobs:
           TEST_NETWORK: ${{ parameters.testNetwork }}
           UAT_NETWORK: ${{ parameters.uatNetwork }}
           PROD_NETWORK: ${{ parameters.prodNetwork }}
+          INCLUDE_APPLICATION_INFRASTRUCTURE: ${{ parameters.includeApplicationInfrastructure }}
+          APPLICATION_INFRASTRUCTURE_JSON: ${{ parameters.applicationInfrastructure }}

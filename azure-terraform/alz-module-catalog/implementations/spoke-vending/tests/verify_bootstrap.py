@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from test_vending import ROOT, fixture
+from test_app_infra import app_fixture
 from vending import bootstrap_application, bootstrap_scope, digest, names, render
 
 
@@ -50,7 +51,11 @@ def write_json(path, value):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--plugin-dir", type=Path)
+    parser.add_argument("--with-application", action="store_true")
+    parser.add_argument("--all-selected", action="store_true")
     args = parser.parse_args()
+    if args.all_selected and not args.with_application:
+        parser.error("--all-selected requires --with-application")
     with tempfile.TemporaryDirectory(prefix="spoke-self-contained-") as folder:
         package = Path(folder) / "spoke-vending"
         excluded = [
@@ -70,7 +75,13 @@ def main():
         shutil.copytree(ROOT, package, ignore=shutil.ignore_patterns(*excluded))
         # Tests use only local state; the real cloud binding remains unchanged in Git.
         (package / "bootstrap/backend.tf").unlink()
-        request, config, inventory = fixture()
+        request, config, inventory = (
+            app_fixture(
+                ("dev", "test", "uat", "prod") if args.all_selected else ("dev",)
+            )
+            if args.with_application
+            else fixture()
+        )
         inventory["observed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
         files = render(request, config)
         write_json(package / "config/platform.json", config)
@@ -97,12 +108,39 @@ def main():
             {"pat_token": "mock-only"},
             [
                 "length(module.repos) == 1 && length(module.projects) == 1 && length(module.workspaces) == 1",
+                "length(module.application_repos) == "
+                + str(int(args.with_application))
+                + " && length(module.application_workspaces) == "
+                + str(int(args.with_application)),
                 'local.bootstrap_workspace == "compeer-spoke-self-service-bootstrap"',
                 'length(output.vended_foundations["compeer-demoapp-foundation"].workspaces) == 4',
-                'length(output.vended_foundations["compeer-demoapp-foundation"].workspaces.prod.oidc_subjects) == 0',
+                'length(output.vended_foundations["compeer-demoapp-foundation"].workspaces.prod.oidc_subjects) == '
+                + str(2 if args.all_selected else 0),
                 'output.vended_foundations["compeer-demoapp-foundation"].workspaces.dev.oidc_subjects.apply == "organization:Compeer-Financial-Services:project:compeer-demoapp-foundation:workspace:demoapp-dev-spoke-infrastructure:run_phase:apply"',
             ],
         )
+        if args.with_application:
+            root_tests += """
+override_resource {
+  target = module.projects["compeer-demoapp-foundation"].tfe_project.project
+  override_during = plan
+  values = { id = "prj-shared-fixture" }
+}
+"""
+            root_tests += run_case(
+                "application_shares_project_not_repo_credentials_or_state",
+                None,
+                {"pat_token": "mock-only"},
+                [
+                    'local.application_workspaces["demoapp"].project_id == "prj-shared-fixture" && local.workspaces["demoapp"].project_id == "prj-shared-fixture"',
+                    'length(output.vended_application_infrastructure["compeer-demoapp-foundation"].workspaces) == 4',
+                    'output.vended_application_infrastructure["compeer-demoapp-foundation"].workspaces.dev.name == "demoapp-dev-app-infrastructure"',
+                    'length(output.vended_application_infrastructure["compeer-demoapp-foundation"].workspaces.prod.oidc_subjects) == '
+                    + str(2 if args.all_selected else 0),
+                    'local.application_projects["compeer-demoapp-foundation"].reviewed_seed.repository_kind == "application"',
+                    'local.application_workspaces["demoapp"].environment_settings.dev.plan_client_id != local.workspaces["demoapp"].environment_settings.dev.plan_client_id',
+                ],
+            )
         root_tests += run_case(
             "reject_provider_organization_mismatch",
             None,
@@ -180,12 +218,18 @@ def main():
             [
                 'toset(keys(tfe_workspace.workspace)) == toset(["dev", "test", "uat", "prod"])',
                 'tfe_workspace.workspace["dev"].working_directory == "environments/dev" && tfe_workspace.workspace["dev"].vcs_repo[0].branch == "main"',
-                'length(tfe_workspace.workspace["prod"].vcs_repo) == 0 && tfe_workspace_settings.settings["prod"].execution_mode == "remote" && var.workspace.environment_settings.prod.agent_pool_id == null',
-                "length(tfe_variable.federated_credentials) == 3",
+                (
+                    'length(tfe_workspace.workspace["prod"].vcs_repo) == 1 && tfe_workspace_settings.settings["prod"].execution_mode == "agent"'
+                    if args.all_selected
+                    else 'length(tfe_workspace.workspace["prod"].vcs_repo) == 0 && tfe_workspace_settings.settings["prod"].execution_mode == "remote" && var.workspace.environment_settings.prod.agent_pool_id == null'
+                ),
+                "length(tfe_variable.federated_credentials) == "
+                + str(3 * len(request["environments"])),
                 "alltrue([for settings in tfe_workspace_settings.settings : !settings.auto_apply && !settings.global_remote_state && !settings.project_remote_state])",
             ],
         )
         bad_workspace = copy.deepcopy(workspace_vars)
+        bad_workspace["workspace"]["environment_settings"]["prod"]["selected"] = False
         bad_workspace["workspace"]["environment_settings"]["prod"][
             "apply_client_id"
         ] = "must-not-exist"
@@ -195,6 +239,33 @@ def main():
             bad_workspace,
             expected=["var.workspace"],
         )
+        if args.with_application:
+            app_workspace = manifest["bootstrap"]["application_infrastructure"][
+                "workspaces"
+            ]["demoapp"]
+            app_workspace = {
+                **app_workspace,
+                "appcode": "demoapp",
+                "project_id": "prj-shared-fixture",
+            }
+            module_tests += run_case(
+                "application_team_has_only_selected_workspace_access",
+                "./modules/workspaces",
+                {**workspace_vars, "workspace": app_workspace},
+                [
+                    "length(tfe_team_access.application) == "
+                    + str(len(request["environments"]))
+                    + ' && tfe_team_access.application["dev"].team_id == "team-app-dev"',
+                    'tfe_team_access.application["dev"].permissions[0].state_versions == "read-outputs" && !tfe_team_access.application["dev"].permissions[0].policy_overrides',
+                    "length(tfe_workspace.workspace) == 4 && length(tfe_variable.federated_credentials) == "
+                    + str(3 * len(request["environments"])),
+                    (
+                        'length(tfe_workspace.workspace["prod"].vcs_repo) == 1 && var.workspace.environment_settings.prod.team_id == "team-app-prod"'
+                        if args.all_selected
+                        else 'length(tfe_workspace.workspace["prod"].vcs_repo) == 0 && var.workspace.environment_settings.prod.team_id == null'
+                    ),
+                ],
+            )
         (tests / "modules.tftest.hcl").write_text(module_tests)
         environment = {
             key: value
@@ -235,12 +306,31 @@ def main():
                 {**config, "bootstrap_workspace": "compeer-terraform-repo-workspace"},
             ),
         }
+        if args.with_application:
+
+            def shared_identity():
+                from app_infra import credentials
+
+                changed = copy.deepcopy(config)
+                credentials(request, changed, "dev")["plan_client_id"] = changed[
+                    "environments"
+                ]["dev"]["subscriptions"][
+                    request["environments"]["dev"]["subscription_id"]
+                ][
+                    "plan_client_id"
+                ]
+                write_json(package / "config/platform.json", changed)
+
+            mutations["tampered application bundle"] = lambda: (
+                package
+                / "bundles/demoapp/application-infrastructure/environments/dev/main.tf.json"
+            ).write_text("{}")
+            mutations["shared application identity"] = shared_identity
         for label, mutate in mutations.items():
             write_json(package / "config/platform.json", config)
             write_json(package / "manifests/demoapp.json", manifest)
-            (package / "bundles/demoapp/environments/dev/main.tf").write_text(
-                files["environments/dev/main.tf"]
-            )
+            for path, content in files.items():
+                (package / "bundles/demoapp" / path).write_text(content)
             mutate()
             rejected = subprocess.run(
                 ["terraform", "test", "-no-color", "-filter=tests/root.tftest.hcl"],
@@ -266,7 +356,7 @@ def main():
                 None,
                 {"pat_token": "mock-only"},
                 [
-                    "length(module.repos) == 0 && length(module.projects) == 0 && length(module.workspaces) == 0"
+                    "length(module.repos) == 0 && length(module.projects) == 0 && length(module.workspaces) == 0 && length(module.application_repos) == 0 && length(module.application_workspaces) == 0"
                 ],
             )
         )
@@ -277,7 +367,7 @@ def main():
             check=True,
         )
         print(
-            "Nine plan-only checks and three real plan-time rejection checks passed; no live resources or state access."
+            f"{11 if args.with_application else 9} plan-only checks and {len(mutations)} real plan-time rejection checks passed; no live resources or state access."
         )
 
 

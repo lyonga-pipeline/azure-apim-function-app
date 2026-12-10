@@ -80,16 +80,21 @@ class HcpDirectory:
 def assert_new_resources(request, config, ado, hcp=None):
     naming = names(request, config)
     directory = hcp or HcpDirectory()
-    require(
-        ado.repo(naming["repository"]) is None,
-        "Repository already exists; keep its current owner/state",
-    )
+    groups = [naming]
+    if "application_infrastructure" in naming:
+        groups.append(naming["application_infrastructure"])
+    for group in groups:
+        require(
+            ado.repo(group["repository"]) is None,
+            "Repository already exists; keep its current owner/state",
+        )
     require(
         not directory.project_exists(config["hcp_organization"], naming["project"]),
         "HCP project already exists; keep its current owner/state",
     )
-    for workspace in naming["workspaces"].values():
-        require(
-            not directory.workspace_exists(config["hcp_organization"], workspace),
-            "HCP workspace already exists; keep its current owner/state",
-        )
+    for group in groups:
+        for workspace in group["workspaces"].values():
+            require(
+                not directory.workspace_exists(config["hcp_organization"], workspace),
+                "HCP workspace already exists; keep its current owner/state",
+            )

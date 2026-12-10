@@ -43,7 +43,8 @@ bootstrap/
   modules/{repo,projects,workspaces}/
   PROVENANCE.md
 config/{platform,ipam}.json          reviewed client configuration (not supplied)
-contracts/blueprint-variables.tf     local typed input snapshot
+contracts/*.tf.snapshot             typed interfaces, not standalone TF roots
+contracts/application/<pattern>/    2.0 pattern input snapshots
 requests/<appcode>.json             approved request and exact release pin
 manifests/<appcode>.json            scope, hashes and local-module inputs
 bundles/<appcode>/                  reviewed initial seed, including IAM handoff
@@ -67,7 +68,7 @@ adopt upstream improvements through an explicit diff, tests and provenance updat
 4. Blocking validation and independent platform/network review precede merge.
    The dedicated bootstrap workspace runs the real local read-only validator
    during planning; its guard is a dependency of every creation module.
-5. An approved bootstrap apply creates the new repository and HCP project. A
+5. An approved bootstrap apply creates the approved repositories and one HCP project. A
    synchronous create-only seed commits the reviewed bundle, then Terraform
    installs review/status policies before HCP VCS binding becomes available.
 6. IAM configures exact phase-scoped federation/RBAC. Platform manually queues
@@ -82,11 +83,129 @@ plane, not a replacement for the Azure module release process.
 
 Generated repository: **`compeer-terraform-<app_name>-networking`**. `app_name` is
 an explicit lowercase hyphenated slug, separate from appcode/human name. The HCP
-project/workspace templates use appcode. Four workspaces are created for
+project/workspace templates use appcode. Four foundation workspaces are created for
 dev/test/uat/prod. Selected environments have roots at `environments/<env>` on
 main, approved private agents and distinct plan/apply identities. Reserved
 environments have no Terraform root, VCS binding, Azure credentials or agent
 assignment. There are no project-wide credential sets or legacy CLI tfvars.
+
+## Optional Application Infrastructure
+
+The Run form's **Include app-infra repo and four additional HCP workspaces**
+checkbox defaults **off**. Off preserves the existing one-repo/four-workspace
+behavior and needs no application configuration. When selected, paste the
+pattern/environment object from `examples/application-infrastructure.example.json`
+into the app-infrastructure JSON field. The form owns `enabled`; automation owns
+release selection. Raw JSON requests instead include:
+
+```json
+{
+  "application_infrastructure": {
+    "enabled": true,
+    "pattern": "resource-services",
+    "environments": {
+      "dev": {"inputs": {}}
+    }
+  }
+}
+```
+
+App environments must exactly match the selected foundation environments. Empty
+inputs are an onboarding scaffold, not a deployable workload: required inputs
+must be supplied and reviewed before the first app plan. The eleven supported
+2.0 pattern interfaces are checked in locally; add only the approved profiles to
+platform configuration. The initial request chooses one pattern consistently
+across environments. Application teams can subsequently evolve their own root
+composition through protected PRs and approved pinned releases.
+
+Enabled creates **two repos, eight workspaces, eight independent states and one
+HCP project**. The original project name and all foundation resource addresses
+remain unchanged. The second repo is
+`compeer-terraform-<app_name>-app-infrastructure`; workspaces are
+`<appcode>-<environment>-app-infrastructure`, bound to that repo's
+`environments/<environment>` roots. Only selected environments get VCS, agents,
+identities and team grants. The remaining environments are reserved without them.
+No app resources or second HCP project are added when the option is off.
+
+The ledger keeps the second initial seed under
+`bundles/<appcode>/application-infrastructure/`. Each repo receives only its own
+files and has an exact ID/name/project/kind ownership check. Both seeds and
+provider locks are reviewed in the same request PR. Both repositories and all
+eight HCP names are collision-checked before admission; neither existing repo
+nor existing state is adopted.
+
+Configure `application_infrastructure` in the protected platform configuration:
+
+- Naming templates, distinct platform/application reviewer groups and observed
+  per-environment HCP status publishers. App repo policies cover its own roots.
+- `patterns.<pattern>`: actual published private-registry `source`, stable exact
+  `approved_versions`, `contract_verified=true` and `dns_ownership_verified=true`.
+  Example source/version values are deliberately absent. Intake independently
+  queries this module's published versions, pins the highest approved stable
+  release and init/validates both consumer roots. No local-source deployment
+  fallback or unverified 2.0 release is generated.
+- Verify DNS ownership against the real published pattern and central policy.
+  Current native 2.0 profiles can own DNS zone groups. Do not approve a competing
+  policy writer; require a tested policy-owned release or an approved exception.
+- `environments.<env>`: private agent and observed status publisher. Its identity
+  allowlist is per subscription **and application**, as below. Use actual IDs in
+  the reviewed config, never secrets:
+
+```json
+{
+  "subscriptions": {
+    "<subscription-guid>": {
+      "applications": {
+        "<appcode>": {
+          "plan_client_id": "<app-env-plan-client-guid>",
+          "apply_client_id": "<app-env-apply-client-guid>",
+          "hcp_team_id": "team-<approved-app-environment-team>",
+          "variable_set_ids": []
+        }
+      }
+    }
+  }
+}
+```
+
+App deployment identities cannot be shared with networking, other applications,
+subscriptions, environments or phases. Networking identities must also be
+environment/phase-distinct when enabling this option. App credential variable
+sets cannot overlap networking or other environments. Central IAM must verify
+actual narrow Azure RBAC scopes; client IDs and distinct names do not prove them.
+Deployment principals are separate from application runtime identities.
+
+App teams receive custom grants on selected **app workspaces only**: apply,
+read variables, read outputs, lock; no policy overrides, full-state access,
+run-task administration or project-wide grants. Audit inherited organization/
+project grants and global variable sets before rollout; this module cannot
+revoke privileges granted elsewhere. Keep production team/apply approvals
+separate. Trusted platform administrators retain their existing project access.
+
+The initial `platform-handoff.json` includes both layers in one coordinated IAM/
+connectivity request, with distinct exact workspace/phase subjects. It does not
+request one broadly privileged principal or grant permissions automatically.
+
+Generated app roots use standard Terraform JSON configuration plus typed HCL
+variables from the approved contract. They start with `foundation_ready=false`.
+After the foundation apply, obtain its approved nonsecret outputs and add a
+reviewed `foundation_contract` with `workspace`, `contract_version` (`0.1.0`),
+`resource_group_id` and `evidence_reference`. Its workspace, RG, subscription,
+tenant and resource owner must match this environment. Supply all remaining
+pattern inputs, using explicit reuse for resources owned by another state.
+Only then approve the readiness change and first application plan/apply.
+There is no full-state sharing or automatic dependency adoption.
+
+AzureRM and AzAPI consume HCP-injected credential file paths, with local CLI/MSI
+fallback disabled. Use protected HCP agents **1.12+**, enable the generated
+phase-specific Azure auth variables and pre-register required Azure resource
+providers centrally. Never commit credential files, token values, passwords or
+connection strings; protected sensitive workspace variables belong with their
+authorized owners. The bootstrap itself still has no Azure deployment identity.
+
+Adding this option to an already-vended application, enabling another environment
+or changing its pinned pattern/identities is separate reviewed lifecycle work.
+Do not edit an immutable initial manifest to adopt an existing app repository.
 
 ## Client Setup
 
@@ -184,7 +303,10 @@ From this package directory:
 python3 -B -m unittest discover -s tests -v
 terraform -chdir=bootstrap fmt -check -recursive
 python3 -B tests/verify_bootstrap.py
+python3 -B tests/verify_bootstrap.py --with-application
+python3 -B tests/verify_bootstrap.py --with-application --all-selected
 python3 -B tests/verify_generated.py
+python3 -B tests/verify_application.py
 python3 -B scripts/readiness.py --output readiness.local.json
 ```
 

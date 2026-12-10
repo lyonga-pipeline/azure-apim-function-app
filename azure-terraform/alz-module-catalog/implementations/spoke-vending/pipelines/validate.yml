@@ -24,3 +24,15 @@ steps:
     displayName: Validate self-contained bootstrap and ownership boundaries with mocks
     env:
       TF_CLI_CONFIG_FILE: /dev/null
+  - script: python3 azure-terraform/alz-module-catalog/implementations/spoke-vending/tests/verify_bootstrap.py --with-application
+    displayName: Validate optional app repository and same-project workspace boundaries
+    env:
+      TF_CLI_CONFIG_FILE: /dev/null
+  - script: python3 azure-terraform/alz-module-catalog/implementations/spoke-vending/tests/verify_application.py
+    displayName: Validate all 2.0 app interfaces and foundation-gated mock plans
+    env:
+      TF_CLI_CONFIG_FILE: /dev/null
+  - script: python3 azure-terraform/alz-module-catalog/implementations/spoke-vending/tests/verify_bootstrap.py --with-application --all-selected
+    displayName: Validate all eight selected workspaces and scoped identities
+    env:
+      TF_CLI_CONFIG_FILE: /dev/null
