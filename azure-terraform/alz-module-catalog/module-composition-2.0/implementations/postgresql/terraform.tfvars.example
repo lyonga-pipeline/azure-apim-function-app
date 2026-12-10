@@ -1,0 +1,23 @@
+location = "centralus"
+subscription_id = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+resource_group_name = "example"
+owner = "application-infrastructure-workspace"
+monitoring = {
+  log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central"
+  diagnostics_owner = "terraform"
+}
+server = {
+  name = "example-prod-pg"
+  version = "16"
+  sku_name = "GP_Standard_D2s_v3"
+  delegated_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/spoke/subnets/postgres"
+  private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/example.postgres.database.azure.com"
+  tenant_id = "00000000-0000-0000-0000-000000000001"
+  administrator_object_id = "00000000-0000-0000-0000-000000000002"
+  administrator_name = "approved-database-admins"
+  primary_zone = "1"
+  standby_zone = "2"
+  maintenance = { day_of_week = 0, start_hour = 3 }
+}
+databases = { orders = { name = "orders" } }

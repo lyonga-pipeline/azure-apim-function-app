@@ -1,4 +1,9 @@
 .DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .vscode
 .terraform
 **/.terraform/*
@@ -10,6 +15,7 @@ crash.log
 azure-terraform/modules/storage-account/.local-validation/20260702-225658/module-validation.log
 azure-terraform/alz-module-catalog/modules.zip
 azure-terraform/alz-module-catalog/modules-fully-redesigned.zip
+azure-terraform/alz-module-catalog.zip
 
 # Reusable modules must not commit a dependency lock file - only root
 # configurations (patterns / implementations run as workspaces) should.

@@ -1,0 +1,24 @@
+location = "centralus"
+subscription_id = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+resource_group_name = "example"
+owner = "application-infrastructure-workspace"
+monitoring = {
+  log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central"
+  diagnostics_owner = "terraform"
+}
+environment = {
+  name = "example-prod-aca"
+  infrastructure_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/spoke/subnets/containerapps"
+}
+applications = {
+  orders = {
+    name = "example-orders"
+    identity_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/orders"
+    registry_server = "example.azurecr.io"
+    image = "example.azurecr.io/orders@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    target_port = 8080
+    health_path = "/health"
+    environment_variables = { ASPNETCORE_ENVIRONMENT = "Production" }
+  }
+}

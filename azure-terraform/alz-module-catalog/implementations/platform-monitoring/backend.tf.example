@@ -1,0 +1,8 @@
+# Choose this OR an azurerm backend, never a local production state.
+# Rename to backend.tf only in the deployment root that owns this state.
+terraform {
+  cloud {
+    organization = "Compeer-Financial-Services"
+    workspaces { name = "REPLACE_WITH_MONITORING_WORKSPACE" }
+  }
+}

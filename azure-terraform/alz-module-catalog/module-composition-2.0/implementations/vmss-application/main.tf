@@ -1,0 +1,21 @@
+module "workload" {
+  source                         = "../../patterns/vmss-application"
+  name                           = var.name
+  location                       = var.location
+  resource_group_id              = var.resource_group_id
+  owner                          = var.owner
+  tags                           = var.tags
+  os_type                        = var.os_type
+  admin_username                 = var.admin_username
+  admin_password                 = var.admin_password
+  ssh_public_key                 = var.ssh_public_key
+  identity_id                    = var.identity_id
+  network                        = var.network
+  releases                       = var.releases
+  allow_scale_to_zero            = var.allow_scale_to_zero
+  environment                    = var.environment
+  application_state_externalized = var.application_state_externalized
+  health                         = var.health
+  monitoring                     = var.monitoring
+  windows_license_type           = var.windows_license_type
+}

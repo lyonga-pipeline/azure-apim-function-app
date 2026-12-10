@@ -1,0 +1,32 @@
+subscription_id = "11111111-1111-1111-1111-111111111111"
+tenant_id = "22222222-2222-2222-2222-222222222222"
+environment = "prod"
+workspace = { name = "REPLACE_WITH_CENTRAL_LAW_NAME", resource_group_name = "REPLACE_WITH_MANAGEMENT_RG" }
+ownership_confirmed = false
+licensing_and_consent_confirmed = false
+existing_sentinel_confirmed = true
+onboard_sentinel = false
+ueba_enabled = false
+connectors = { entra = false, defender_xdr = false, microsoft_threat_intelligence = false, defender_cloud_subscriptions = [] }
+# Download approved full Content Hub ARM packages to packages/, pin their version and SHA256.
+# Installing a metadata-only contentPackages resource does not install connectors/detections.
+content_packages = {}
+# content_packages = { windows_dns = { name="windows-dns-v1", version="APPROVED_VERSION", template_file="packages/windows-dns.json", sha256="REPLACE_WITH_APPROVED_SHA256" } }
+# Exact ARM parameters from each approved package go in protected package_parameters, not guessed here.
+detections_validated = false
+analytics_rules = {
+  audit_cleared = {
+    display_name = "Windows audit log cleared"
+    description = "Review authorized maintenance exclusions before enabling."
+    query = "SecurityEvent | where TimeGenerated > ago(1h) | where EventID == 1102"
+    severity = "High"
+    query_frequency = "PT15M"
+    query_period = "PT1H"
+    tactics = ["DefenseEvasion"]
+    enabled = false
+  }
+}
+# Additional approved rules/templates cover the detection families listed in docs/coverage.md.
+# WORM export is NOT enabled without an approved destination and supported-table review.
+evidence_exports = {}
+evidence_export_exception_approved = false

@@ -1,0 +1,35 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+location             = "centralus"
+owner                = "example-application-workspace"
+tags                 = { Application = "example", Environment = "nonprod" }
+resource_group_id    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example"
+environment          = "nonprod"
+identity_key = "app"
+identities = { app = { enabled = true, mode = "create", name = "example-identity" } }
+network = {
+  subnet_id                            = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/application"
+  network_security_group_id            = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/networkSecurityGroups/application"
+  application_gateway_backend_pool_ids = ["/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/applicationGateways/example/backendAddressPools/application"]
+}
+releases = {
+  current = {
+    image_version_id               = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Compute/galleries/approved/images/windows2025/versions/1.0.0"
+    gallery_application_version_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Compute/galleries/approved/applications/example/versions/1.0.0"
+  }
+}
+application_state_externalized = true
+health                         = { port = 8080, request_path = "/health" }
+monitoring                     = { owner = "terraform", data_collection_rule_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Insights/dataCollectionRules/windows" }
+name                           = "example-app"
+# Supply TF_VAR_admin_password as a protected workspace variable for Windows; never commit it.
+
+resource_group_name = "example"
+tenant_id = "00000000-0000-0000-0000-000000000001"
+dependency_monitoring = { log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "terraform" }
+# Turn on only the dependencies needed by this application.
+storage_accounts = {}
+key_vaults = {}
+configuration_stores = {}
+access_bindings = {}

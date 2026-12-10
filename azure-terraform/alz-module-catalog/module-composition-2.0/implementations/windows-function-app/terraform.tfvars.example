@@ -1,0 +1,15 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id       = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id  = "00000000-0000-0000-0000-000000000001"
+location              = "centralus"
+owner                 = "example-application-workspace"
+tags                  = { Application = "example", Environment = "nonprod" }
+resource_group_name   = "example"
+name                  = "example-function"
+plan                  = { mode = "create", name = "example-function-plan" }
+host_storage          = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Storage/storageAccounts/examplehost", name = "examplehost", resource_group_name = "example", owner = "spoke-or-app-services-workspace" }
+identity              = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example-identity", client_id = "00000000-0000-0000-0000-000000000002", principal_id = "00000000-0000-0000-0000-000000000003", owner = "identity-owner" }
+integration_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/integration"
+private_endpoint      = { mode = "create", name = "function-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.azurewebsites.net" }
+monitoring            = { application_insights_connection_string = "InstrumentationKey=00000000-0000-0000-0000-000000000004", log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "terraform" }
+application_settings  = { FEATURE_EXAMPLE = "false" }

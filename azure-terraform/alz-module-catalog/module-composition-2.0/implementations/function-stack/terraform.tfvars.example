@@ -1,0 +1,48 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+location             = "centralus"
+owner                = "example-application-workspace"
+tags                 = { Application = "example", Environment = "nonprod" }
+resource_group_name  = "example"
+tenant_id            = "00000000-0000-0000-0000-000000000001"
+identities           = { app = { mode = "create", name = "example-identity" } }
+storage_accounts = {
+  host = {
+    enabled = true
+    mode = "create"
+    name = "examplehost"
+    private_endpoints = {
+      blob  = { name = "host-blob-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net" }
+      queue = { name = "host-queue-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.queue.core.windows.net" }
+      table = { name = "host-table-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.table.core.windows.net" }
+    }
+  }
+}
+key_vaults = {
+  app = {
+    enabled = true
+    mode             = "create"
+    name             = "example-app-vault"
+    private_endpoint = { name = "vault-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net" }
+  }
+}
+monitoring = { log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "terraform" }
+
+application = {
+  name = "example-function"
+  plan_name = "example-plan"
+  host_storage_key = "host"
+  identity_key = "app"
+  integration_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/integration"
+  private_endpoint_name = "example-function-pe"
+  private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints"
+  app_service_private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.azurewebsites.net"
+  application_insights_connection_string = "InstrumentationKey=00000000-0000-0000-0000-000000000004"
+}
+configuration_stores = {} # Optional: configure create/reuse as in resource-services examples.
+access_bindings = {
+  vault_read = { identity_key = "app", resource_type = "vault", resource_key = "app", role = "Key Vault Secrets User" }
+}
+runtime = { dotnet_version = "v10.0", health_check_path = "/api/health" }
+application_settings = {} # Nonsecret settings and approved Key Vault references only.

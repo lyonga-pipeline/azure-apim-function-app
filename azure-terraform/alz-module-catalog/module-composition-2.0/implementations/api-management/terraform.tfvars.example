@@ -1,0 +1,16 @@
+location = "centralus"
+subscription_id = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+resource_group_name = "example"
+owner = "application-infrastructure-workspace"
+monitoring = {
+  log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central"
+  diagnostics_owner = "terraform"
+}
+service = {
+  name = "example-prod-apim"
+  publisher_name = "Example Platform"
+  publisher_email = "platform@example.invalid"
+  subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/spoke/subnets/apim"
+  identity_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/apim"
+}

@@ -1,0 +1,15 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+location             = "centralus"
+owner                = "example-application-workspace"
+tags                 = { Application = "example", Environment = "nonprod" }
+resource_group_name  = "example"
+server = {
+  mode             = "create"
+  name             = "example-sql"
+  administrator    = { login_username = "approved-sql-admin-group", object_id = "00000000-0000-0000-0000-000000000005", tenant_id = "00000000-0000-0000-0000-000000000001" }
+  private_endpoint = { name = "sql-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.database.windows.net" }
+}
+databases  = { app = { name = "application", sku_name = "GP_Gen5_2", retention_days = 35 } }
+monitoring = { log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "terraform" }

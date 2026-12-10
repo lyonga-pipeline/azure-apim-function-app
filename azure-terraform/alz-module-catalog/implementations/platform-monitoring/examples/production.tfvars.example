@@ -1,0 +1,126 @@
+# Illustrative inventory, NOT Compeer deployment facts. Replace every REPLACE_* and example ID.
+# Use one state per environment/subscription/region. Obtain IDs from owning workspace outputs.
+subscription_id     = "11111111-1111-1111-1111-111111111111"
+tenant_id           = "22222222-2222-2222-2222-222222222222"
+environment         = "prod"
+location            = "centralus"
+resource_group_name = "platform-cus-prod-monitoring-rg"
+create_resource_group = true
+tags = {
+  environment = "prod", application = "platform-monitoring", owner = "REPLACE_WITH_PLATFORM_OWNER"
+  criticality_tier = "1", cost_center = "REPLACE_WITH_COST_CENTER", source_repo = "REPLACE_WITH_REPOSITORY"
+}
+workspace = {
+  name                = "REPLACE_WITH_CENTRAL_LAW_NAME"
+  resource_group_name = "REPLACE_WITH_EXISTING_WORKSPACE_RG"
+  subscription_id     = "33333333-3333-3333-3333-333333333333"
+}
+# Same LAW as nonproduction, diagnostics policies and Sentinel. Do not create a prod-specific LAW.
+existing_windows_event_dcr = {
+  name = "REPLACE_WITH_APPROVED_WINDOWS_EVENT_DCR_NAME"
+  resource_group_name = "REPLACE_WITH_DCR_RG_IN_WORKSPACE_SUBSCRIPTION"
+  configuration_reviewed = false
+  manage_associations = false # The Windows DCR policy owns these associations.
+  expected_tables = ["Event"] # Confirm actual streams; do not assume SecurityEvent if Cribl owns it.
+}
+# Set confirmations only after performing the checks described in README.md.
+ownership_confirmed = false
+collection_reviewed = false
+dns_analytics = { enabled = false, prerequisites_confirmed = false, filters = [] }
+dc_health_probe = { enabled = false, execution_approved = false }
+enable_alerts        = false
+alert_routes_tested  = false
+telemetry_validated = false
+# Only the central monitoring state owns workspace-wide alerts and retention.
+manage_workspace_alerts = true
+private_ingestion      = true
+private_link_ready     = false
+data_collection_endpoint_id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/REPLACE_WITH_DCE_RG/providers/Microsoft.Insights/dataCollectionEndpoints/REPLACE_WITH_REGIONAL_DCE"
+manage_endpoint_associations = false
+existing_endpoint_associations_confirmed = false
+
+action_groups = {
+  page = {
+    name = "cus-prod-platform-page", short_name = "prodpage"
+    emails = { oncall = "REPLACE_WITH_ONCALL_EMAIL" }
+    webhooks = { incident = {
+      uri = "https://REPLACE_WITH_APPROVED_AAD_RECEIVER/alerts"
+      aad_object_id = "44444444-4444-4444-4444-444444444444"
+      aad_tenant_id = "22222222-2222-2222-2222-222222222222"
+      aad_identifier = "api://REPLACE_WITH_RECEIVER_APP_ID"
+    } }
+  }
+  ticket = { name = "cus-prod-platform-ticket", short_name = "prodticket", emails = { itsm = "REPLACE_WITH_TICKET_QUEUE_EMAIL" } }
+  digest = { name = "cus-prod-platform-digest", short_name = "proddigest", emails = { sre = "REPLACE_WITH_SRE_EMAIL" } }
+}
+
+# Existing VMs: leave install_ama=false where a VM state or policy already owns AMA.
+# Do not install agents in Palo Alto appliances; use Azure metrics plus Panorama/CEF.
+agents = {
+  dc01 = {
+    virtual_machine_id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/REPLACE_WITH_IDENTITY_RG/providers/Microsoft.Compute/virtualMachines/REPLACE_WITH_DC_VM"
+    os_type = "Windows", profile = "domain_controller", identity_ready = false
+    memory_capacity_mb = 4096 # EXAMPLE ONLY: obtain actual RAM from the VM owner's SKU; update after resizing.
+    install_ama = false, existing_ama_confirmed = true, defender_onboarding_confirmed = false
+    install_network_watcher = false, existing_network_watcher_confirmed = true
+  }
+  # Cribl handles approved security sources. Do not add an AMA CEF forwarder for the
+  # same sources unless Security explicitly approves a separate, nonduplicating path.
+  # Windows Cloudflare connector VMs use profile="windows", not the Linux example in the standard.
+}
+network_watcher = { name = "NetworkWatcher_centralus", resource_group_name = "NetworkWatcherRG", create = false }
+# Network Watcher VNet flows still require raw storage. This is NOT Blob Logpush.
+flow_storage_exception_approved = false # Set true after network/security approve raw-flow storage.
+flow_storage = { name = "REPLACE_WITH_DEDICATED_FLOW_STORAGE", resource_group_name = "REPLACE_WITH_FLOW_STORAGE_RG" }
+flow_logs = {
+  hub = {
+    name = "cus-prod-hub-vnet-flow"
+    virtual_network_id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/REPLACE_WITH_HUB_RG/providers/Microsoft.Network/virtualNetworks/REPLACE_WITH_HUB_VNET"
+    storage_region_reviewed = false, trusted_service_access_confirmed = false, no_existing_flow_log_confirmed = false
+  }
+  # Add identity/spoke VNets only if NOT owned by the flow-log policy. Otherwise leave flow_logs={}.
+}
+connection_paths = {
+  expressroute = { name = "cus-prod-er-to-onprem", source_agent_key = "dc01", destination_address = "REPLACE_WITH_APPROVED_ONPREM_ENDPOINT", destination_port = 636 }
+  sdwan = { name = "cus-prod-sdwan-path", source_agent_key = "dc01", destination_address = "REPLACE_WITH_APPROVED_SDWAN_PATH_ENDPOINT", destination_port = 443 }
+  spoke_hub = { name = "cus-prod-spoke-hub", source_agent_key = "dc01", destination_address = "REPLACE_WITH_HUB_TEST_ENDPOINT", destination_port = 443 }
+}
+connector_expectations = {
+  entra = { table = "SigninLogs", silence_minutes = 30 }
+  # Add Cribl-delivered sources only after their actual destination tables/schema are confirmed.
+}
+# Verify actual metric definitions first. These are native circuit/LB metrics, not Panorama metrics.
+metric_alerts = {
+  er_bgp = {
+    name = "cus-prod-er-bgp"
+    scopes = ["/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/REPLACE_WITH_ER_RG/providers/Microsoft.Network/expressRouteCircuits/REPLACE_WITH_CIRCUIT"]
+    metric_namespace = "Microsoft.Network/expressRouteCircuits", metric_name = "BgpAvailability"
+    aggregation = "Average", operator = "LessThan", threshold = 100, severity = 1, window_size = "PT5M"
+  }
+  er_arp = {
+    name = "cus-prod-er-arp"
+    scopes = ["/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/REPLACE_WITH_ER_RG/providers/Microsoft.Network/expressRouteCircuits/REPLACE_WITH_CIRCUIT"]
+    metric_namespace = "Microsoft.Network/expressRouteCircuits", metric_name = "ArpAvailability"
+    aggregation = "Average", operator = "LessThan", threshold = 100, severity = 1, window_size = "PT5M"
+  }
+  firewall_probe = {
+    name = "cus-prod-firewall-ilb-probe"
+    scopes = ["/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/REPLACE_WITH_FW_RG/providers/Microsoft.Network/loadBalancers/REPLACE_WITH_TRUST_ILB"]
+    metric_namespace = "Microsoft.Network/loadBalancers", metric_name = "DipAvailability"
+    aggregation = "Average", operator = "LessThan", threshold = 100, severity = 1, window_size = "PT5M"
+  }
+  # Repeat VmAvailabilityMetric for each Palo Alto VM and RunsFailed for each production Logic App.
+}
+enable_sentinel_health_alerts = false
+manage_table_retention = false
+retention_approved    = false
+table_retention      = {}
+# After approval and table creation, for example:
+# table_retention = { SecurityEvent = { analytics_days=90, total_days=2556 }, Perf = { analytics_days=30, total_days=365 } }
+# Review Cloudflare solution schemas; override workbook queries if not Cloudflare_CL.
+workbook_query_overrides = {}
+# Optional concise native profiles (do not duplicate metric_alerts above):
+# platform_metric_profiles = {
+#   circuit = { kind="expressroute", resource_id="REPLACE_WITH_CIRCUIT_ID", bandwidth_mbps=REPLACE_WITH_PROVISIONED_MBPS }
+#   vault   = { kind="key_vault", resource_id="REPLACE_WITH_KEY_VAULT_ID" }
+# }

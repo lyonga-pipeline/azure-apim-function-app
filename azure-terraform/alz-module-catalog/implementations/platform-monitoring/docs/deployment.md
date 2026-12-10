@@ -1,0 +1,50 @@
+# Deployment and End to End Acceptance
+
+The [meeting decisions](meeting-decisions.md) supersede earlier design alternatives: one central LAW shared by Azure-native logs and Sentinel, existing Windows event DCR reuse, Cribl security collection, no new-LZ SolarWinds and Datadog pilot only. Cribl installation/configuration needs the actual approved package, fleet, credentials and source/destination mapping from its owner.
+
+The implementation contains deployable code, not evidence that Compeer's live data paths have already been commissioned. A successful mock test or Terraform apply does not prove that an agent produced data, Panorama forwarded it, Cloudflare delivered it or the on-call service received an incident. Complete the checks below before closing the stories.
+
+## Deployment Roots
+
+| Root | Resources and boundary |
+|---|---|
+| Main folder | VM collection/DCRs and associations, optional DC health probe, DNS ASIM collection, VNet flow logs, connection tests, native/log alerts, action groups, retention and workbooks. Reuses the management-owned LAW and private-ingestion foundation. |
+| `governance/` | Approved existing diagnostic/flow-log initiative assignments, explicit policy identity RBAC and reviewed remediation batches. Reuse platform-policy ownership where already deployed. |
+| `security-integrations/` | Optional new Sentinel onboarding; native Entra alert, Defender XDR incident, Microsoft TI and per-subscription Defender for Cloud connectors; UEBA/entity settings; hash-pinned complete ARM Content Hub packages; reviewed scheduled analytics rules; new-data evidence exports. No second workspace is created. |
+| `cloudflare-delivery/` | Optional legacy Blob Logpush, blocked without `storage_delivery_exception_approved=true`. Not part of the baseline. Existing deployments need a reviewed migration, not blind removal. |
+
+Use separate remote state and appropriate identities for each lifecycle/privilege boundary. The monitoring deployer does not need the Cloudflare deployment API token. The Cloudflare root uses `CLOUDFLARE_API_TOKEN`, not an Azure SP. Azure needs the appropriate federated deployer and scoped permissions. Keep deployment and read-only monitoring credentials separate.
+
+## Gaps Closed After the First Review
+
+- `dns_analytics` creates Microsoft's MicrosoftDnsAgent data source and Microsoft-ASimDnsActivityLogs stream for DCs. The approved Windows DNS solution, OS DNS role and enabled analytical channel must already exist. Its filters exclude records, so do not configure them as an allow list. DNS audit channels can be added to the reviewed `domain_controller_event_queries`; analytical logs are not collected through ordinary XPath.
+- `dc_health_probe` installs a protected, five-minute SYSTEM task using the DC's ActiveDirectory PowerShell module. It emits only summary status and failure duration into Application events 9100-9104. Alerts cover replication failure older than 60 minutes, DNS stopped, failed probes and silence. This is an explicit approved change to the DC, not an automatic default. Run `scripts/uninstall-dc-probe.ps1` through the VM owner before retiring it; removing the Run Command resource alone does not uninstall a guest scheduled task.
+- `platform_metric_profiles` generates repeatable native alerts for ExpressRoute, firewall VMs, load balancers, Key Vault, Logic Apps and protected public IPs. ExpressRoute requires provisioned bandwidth and splits by peer/peering; Key Vault latency is measured in milliseconds. Existing generic `metric_alerts` and `additional_log_alerts` cover remaining service-specific signals after their real schemas/metrics are confirmed. Do not configure duplicate generic/profile alerts for the same resource and condition.
+- `security-integrations` implements the Sentinel-side resources and approved content deployment path. Complete ARM packages are pinned by file SHA256 and version, rather than creating a contentPackage metadata record and claiming a solution is installed. Packages are supplied by the approved Content Hub release process; no unapproved versions are invented here. Package and onboarding resources have deletion protection. Do not remove a package from configuration without a reviewed state/resource migration.
+- `cloudflare-delivery` implements Logpush job creation and includes `check_delivery.py` to inspect runtime failures and last completed delivery. This is separate from Terraform drift checks. Quiet datasets can explicitly opt out of the recent-delivery check, but then require source-specific synthetic/periodic validation. A healthy connector VM or lack of Terraform drift does not prove Logpush health.
+- `pipelines/runtime-checks.yml` runs an external read-only workspace canary and optional Logpush health checks. Its 15-minute schedule avoids Azure Pipelines' approximately 1,000 scheduled-runs/week limit. Configure the agent pool, workload-identity service connection, workspace GUID and pipeline failure notifications to the approved on-call route. For a stricter five-minute runtime check, run the same scripts in an approved dedicated scheduler; do not simply exceed pipeline schedule limits. Canary elapsed time includes CLI/network overhead and is not the workspace query-service SLO measurement.
+
+## Configure and Deploy
+
+1. Inventory existing owners and import/move resources only through reviewed state migrations. Confirm the management LAW, DCE/AMPLS/private DNS, flow storage, regional Watcher, VMs/assigned identities and existing policies. The supplied examples use placeholders, not live Compeer deployment facts.
+2. Apply governance changes in their existing owner, or the optional governance root. Verify actual allLogs/supported AllMetrics/Dedicated settings, policy permissions and existing-resource remediation. Exclude directly owned flow logs from policy ownership.
+3. Apply approved Sentinel packages/connectors in their existing owner or `security-integrations/`. Provide the actual artifacts/versions/parameters. Entra sign-in/audit/provisioning export remains the tenant diagnostic setting; the native Entra alert connector alone does not collect those tables. The XDR incident connector alone does not enable all Device*/Identity* advanced-hunting tables. Include the approved table activation in the source integration and verify it; do not enable duplicate legacy MDE/MDI connectors alongside XDR without a SOC decision.
+4. Install approved Cribl agents through the Ansible owner after obtaining fleet/enrollment, source filters and destination schemas. Validate real delivery and outage recovery. Do not create a parallel AMA CEF path for the same sources without explicit approval. Confirm MDE/MDI sensor installation, licensing and health independently; AMA is not a Cribl or Defender installer.
+5. Deploy the main root with collection approved and alerts disabled. Enable DNS ASIM/DC probes explicitly where approved. Collect test events, actual traffic and connection samples. Validate field names and workbook queries against installed solutions. Add reviewed backup failures, DNS capacity/volume, peering-state, gateway route-change, Panorama session, Cloudflare 5xx/WAF and compliance queries using their real source schemas; these cannot safely be guessed from the high-level document.
+6. Do not deploy Blob Logpush under the baseline. Confirm the Cloudflare/security collection path and real schemas with the security/Cribl owner before enabling source expectations and detections. Retaining an existing Blob path temporarily requires a separate exception and tested replacement before cutover.
+7. Run `scripts/validate_monitoring.py` against the main root's `validation_inventory`; use actual data, not just resource provisioning states. Test action groups, on-call delivery, ITSM incident creation and recovery. Set telemetry/route confirmations and enable alerts/detections only after evidence is accepted.
+8. Set up the independent canary/Logpush pipeline and its failure notifications. Keep full acceptance checks in the release workflow and scheduled drift plans. Neither the canary nor a successful job creation proves 99.9% availability; measure the SLO over the agreed period.
+9. Set table retention only after Records approval. Seven years maps to Azure's supported 2556-day total-retention value. If WORM is required, the destination owner must configure approved immutable storage and verify support before `evidence_exports` is enabled. Data export applies to supported new data and is not a historical backfill or automatically immutable archive.
+
+## Acceptance Evidence by Ticket
+
+| Ticket | Required proof beyond Terraform |
+|---|---|
+| 210945 | Tested Sev0/1 page plus ticket, Sev2 ticket, Sev3 digest; workspace/connector/playbook and volume failure/recovery examples; ExpressRoute/firewall coverage for deployed resources; native and external-monitoring fallback. |
+| 210946 | Per-VM fresh Heartbeat, required Perf counters, SecurityEvent/Event or Syslog; ASIM DNS where required; healthy MDE/MDI and actual Defender tables; no duplicate DCR ingestion; supported OS/identity/private connectivity. |
+| 211815 | Correct VNet targets, actual raw flow files and NTANetAnalytics records, 90-day raw retention, central workspace routing and ingestion-cost review; no new NSG flow logs. |
+| 211816 | Real ER/onprem, SDWAN and spoke/hub endpoints and routes; recent TCP samples; latency and loss thresholds; Network Watcher extension state; alert/failover/recovery evidence. |
+
+## Decisions That Must Not Be Invented
+
+The document leaves retention approval, nonprod Sentinel, ITSM endpoint/method, Cloudflare dataset licensing, immutable export and MDI licensing open. Deployment also needs actual resource IDs, approved Content Hub artifacts, source schemas and role scopes. Configure these inputs and prove the data paths before calling the deployment complete. The package does not replace those decisions with unsafe defaults or pretend that externally owned systems are already configured.

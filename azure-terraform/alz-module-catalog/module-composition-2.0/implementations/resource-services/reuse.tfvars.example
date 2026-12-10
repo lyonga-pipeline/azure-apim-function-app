@@ -1,0 +1,35 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+location             = "centralus"
+owner                = "example-application-workspace"
+tags                 = { Application = "example", Environment = "nonprod" }
+resource_group_name  = "example"
+tenant_id            = "00000000-0000-0000-0000-000000000001"
+
+identities = { app = {
+  enabled = true
+  mode = "existing"
+  name = "example-identity"
+  existing_resource_group_name = "example"
+  existing_owner = "spoke-workspace"
+} }
+storage_accounts = { host = {
+  enabled = true
+  mode = "existing"
+  name = "examplehost"
+  existing_resource_group_name = "example"
+  existing_owner = "spoke-workspace"
+  # Remains read-only unless access management has been delegated to this workspace.
+  manage_access = false
+} }
+key_vaults = { app = {
+  enabled = true
+  mode = "existing"
+  name = "example-app-vault"
+  existing_resource_group_name = "example"
+  existing_owner = "spoke-workspace"
+} }
+configuration_stores = {}
+access_bindings = {} # The resource owner provisions access; never duplicate its assignments.
+monitoring = { log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "terraform" }

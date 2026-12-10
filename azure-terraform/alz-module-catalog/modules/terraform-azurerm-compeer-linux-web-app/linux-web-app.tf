@@ -1,8 +1,10 @@
 resource "azurerm_linux_web_app" "linux_web_app" {
-  location            = var.location
-  name                = var.name
-  resource_group_name = var.resource_group_name
-  service_plan_id     = var.service_plan_id
+  location                                       = var.location
+  name                                           = var.name
+  resource_group_name                            = var.resource_group_name
+  service_plan_id                                = var.service_plan_id
+  ftp_publish_basic_authentication_enabled       = var.ftp_publish_basic_authentication_enabled
+  webdeploy_publish_basic_authentication_enabled = var.webdeploy_publish_basic_authentication_enabled
 
   app_settings                       = var.app_settings
   client_affinity_enabled            = var.client_affinity_enabled
@@ -49,6 +51,7 @@ resource "azurerm_linux_web_app" "linux_web_app" {
           docker_registry_url      = lookup(application_stack.value, "docker_registry_url", null)
           docker_registry_username = lookup(application_stack.value, "docker_registry_username", null)
           docker_registry_password = lookup(application_stack.value, "docker_registry_password", null)
+          dotnet_version           = lookup(application_stack.value, "dotnet_version", null)
           go_version               = lookup(application_stack.value, "go_version", null)
           java_server              = lookup(application_stack.value, "java_server", null)
           java_server_version      = lookup(application_stack.value, "java_server_version", null)

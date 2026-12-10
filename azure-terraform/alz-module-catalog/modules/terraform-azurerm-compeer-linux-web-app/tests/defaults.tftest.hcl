@@ -43,3 +43,22 @@ run "rejects_empty_site_config" {
   }
   expect_failures = [var.site_config]
 }
+
+run "private_dotnet_publishing" {
+  command = plan
+  variables {
+    ftp_publish_basic_authentication_enabled       = false
+    webdeploy_publish_basic_authentication_enabled = false
+    site_config = [{
+      application_stack = [{ dotnet_version = "8.0" }]
+    }]
+  }
+  assert {
+    condition     = azurerm_linux_web_app.linux_web_app.site_config[0].application_stack[0].dotnet_version == "8.0"
+    error_message = "The module must forward the requested .NET stack."
+  }
+  assert {
+    condition     = !azurerm_linux_web_app.linux_web_app.ftp_publish_basic_authentication_enabled && !azurerm_linux_web_app.linux_web_app.webdeploy_publish_basic_authentication_enabled
+    error_message = "Private patterns must be able to disable publishing basic authentication."
+  }
+}

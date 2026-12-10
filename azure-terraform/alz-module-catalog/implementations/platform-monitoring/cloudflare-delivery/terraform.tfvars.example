@@ -1,0 +1,14 @@
+# Use only if this state owns Logpush. Otherwise apply the same configuration in the existing edge owner.
+ownership_confirmed = false
+# Not the new-LZ baseline. Leave false unless the Blob integration is separately approved.
+storage_delivery_exception_approved = false
+jobs = {
+  http = {
+    name = "platform-prod-http", zone_id = "REPLACE_WITH_32_CHARACTER_ZONE_ID", dataset = "http_requests"
+    field_names = ["RayID", "EdgeStartTimestamp", "ClientRequestHost", "ClientRequestMethod", "EdgeResponseStatus", "OriginResponseStatus"]
+    enabled = false, licensing_confirmed = false, destination_verified = false, privacy_reviewed = false
+  }
+  # Add firewall_events/dns_logs at zone scope and access_requests/audit_logs at account scope.
+  # Query each licensed dataset's actual field schema before selecting fields; do not assume common schemas.
+}
+# Supply destination_confs and ownership_challenges as protected HCP variables, not in this example.

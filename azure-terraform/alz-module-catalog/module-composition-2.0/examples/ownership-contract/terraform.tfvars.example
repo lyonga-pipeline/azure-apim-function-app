@@ -1,0 +1,14 @@
+dependencies = {
+  network = {
+    mode        = "existing"
+    owner       = "platform-network-workspace"
+    existing_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example"
+  }
+  application_identity = {
+    mode        = "create"
+    owner       = "application-infrastructure-workspace"
+    create_name = "example-application-identity"
+  }
+}
+infrastructure_overrides = { capacity_profile = "high" }
+runtime_setting_keys    = ["FEATURE_PAYMENTS_V2", "APPLICATION_API_ENDPOINT"]

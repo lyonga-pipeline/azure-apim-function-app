@@ -1,0 +1,15 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+location             = "centralus"
+owner                = "example-application-workspace"
+tags                 = { Application = "example", Environment = "nonprod" }
+resource_group_name  = "example"
+tenant_id            = "00000000-0000-0000-0000-000000000001"
+
+identities = {}
+storage_accounts = {}
+key_vaults = {}
+configuration_stores = {}
+access_bindings = {}
+monitoring = { log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "policy" }

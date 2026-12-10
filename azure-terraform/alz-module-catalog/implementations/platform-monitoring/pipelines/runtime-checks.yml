@@ -1,0 +1,52 @@
+# Import as a separate read-only pipeline and configure failure notifications to the approved on-call route.
+# The pool must have Python 3, Azure CLI and independent connectivity to Azure Monitor/Cloudflare.
+trigger: none
+pr: none
+parameters:
+  - name: implementationDirectory
+    type: string
+    default: .
+  - name: checkCloudflare
+    type: boolean
+    default: false
+schedules:
+  # 672 runs/week stays below Azure Pipelines' roughly 1,000 scheduled-runs/week limit.
+  - cron: '*/15 * * * *'
+    displayName: External observability health
+    branches:
+      include: [main]
+    always: true
+pool:
+  name: $(MonitoringAgentPool)
+steps:
+  - checkout: self
+    clean: true
+    persistCredentials: false
+  - task: AzureCLI@2
+    displayName: Check workspace query availability and recent ingestion
+    inputs:
+      azureSubscription: $(MonitoringReadServiceConnection)
+      scriptType: bash
+      scriptLocation: inlineScript
+      workingDirectory: $(Build.SourcesDirectory)/${{ parameters.implementationDirectory }}
+      inlineScript: |
+        set -euo pipefail
+        python3 scripts/check_workspace.py "$WORKSPACE_GUID"
+    env:
+      WORKSPACE_GUID: $(MonitoringWorkspaceGuid)
+  - ${{ if eq(parameters.checkCloudflare, true) }}:
+    - task: Bash@3
+      displayName: Check Logpush runtime delivery
+      condition: succeededOrFailed()
+      inputs:
+        targetType: inline
+        workingDirectory: $(Build.SourcesDirectory)/${{ parameters.implementationDirectory }}
+        script: |
+          set -euo pipefail
+          inventory="$(Agent.TempDirectory)/logpush-delivery.json"
+          trap 'rm -f "$inventory"' EXIT
+          printf '%s' "$LOGPUSH_INVENTORY" > "$inventory"
+          python3 cloudflare-delivery/check_delivery.py "$inventory"
+      env:
+        LOGPUSH_INVENTORY: $(CloudflareDeliveryInventoryJson)
+        CLOUDFLARE_API_TOKEN: $(CloudflareMonitoringApiToken)

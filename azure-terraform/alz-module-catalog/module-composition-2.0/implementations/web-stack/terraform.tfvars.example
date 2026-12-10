@@ -1,0 +1,70 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+location             = "centralus"
+owner                = "example-application-workspace"
+tags                 = { Application = "example", Environment = "nonprod" }
+resource_group_name  = "example"
+tenant_id            = "00000000-0000-0000-0000-000000000001"
+identities           = { app = { mode = "create", name = "example-identity" } }
+storage_accounts = {
+  host = {
+    enabled = false # Web hosting does not require this optional application data account.
+    mode = "create"
+    name = "examplehost"
+    private_endpoints = {
+      blob  = { name = "host-blob-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net" }
+      queue = { name = "host-queue-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.queue.core.windows.net" }
+      table = { name = "host-table-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.table.core.windows.net" }
+    }
+  }
+}
+key_vaults = {
+  app = {
+    mode             = "create"
+    name             = "example-app-vault"
+    private_endpoint = { name = "vault-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net" }
+  }
+}
+monitoring = { log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "terraform" }
+# Optional services: false or an empty map means no creation and no lookup.
+configuration_stores = {
+  runtime = {
+    enabled = false # Set true only when the application needs an external configuration store.
+    mode = "create"
+    name = "example-app-config"
+    retention_days = 7
+    private_endpoint = {
+      name = "configuration-pe"
+      subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints"
+      private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.azconfig.io"
+    }
+  }
+}
+access_bindings = {
+  vault_read = { identity_key = "app", resource_type = "vault", resource_key = "app", role = "Key Vault Secrets User" }
+  blob_write = { enabled = false, identity_key = "app", resource_type = "storage", resource_key = "host", role = "Storage Blob Data Contributor" }
+  configuration_read = {
+    enabled = false # Enable with configuration_stores.runtime.
+    identity_key = "app"
+    resource_type = "configuration"
+    resource_key = "runtime"
+    role = "App Configuration Data Reader"
+  }
+}
+
+application = {
+  name = "example-web"
+  identity_key = "app"
+  os_type = "Linux"
+  plan = { mode = "create", name = "example-web-plan", worker_count = 2 }
+  integration_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/integration"
+  private_endpoint = {
+    name = "web-pe"
+    subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints"
+    private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.azurewebsites.net"
+  }
+  application_insights_connection_string = "InstrumentationKey=00000000-0000-0000-0000-000000000004"
+  runtime = { stack = "dotnet", dotnet_version = "10.0", health_check_path = "/health" }
+  settings = { APPLICATION_ENVIRONMENT = "nonprod" } # Never put plaintext credentials here.
+}

@@ -77,6 +77,18 @@ variable "key_vault_reference_identity_id" {
   default     = null
 }
 
+variable "ftp_publish_basic_authentication_enabled" {
+  description = "Whether FTP publishing accepts basic authentication. Preserve legacy default; private workload patterns set false."
+  type        = bool
+  default     = true
+}
+
+variable "webdeploy_publish_basic_authentication_enabled" {
+  description = "Whether SCM publishing accepts basic authentication. Preserve legacy default; private workload patterns set false."
+  type        = bool
+  default     = true
+}
+
 variable "zip_deploy_file" {
   description = "The local path and filename of the Zip packaged application to deploy to this Linux Web App."
   type        = string

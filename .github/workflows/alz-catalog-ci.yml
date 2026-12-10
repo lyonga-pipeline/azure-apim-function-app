@@ -39,6 +39,25 @@ jobs:
       - name: Validate generated dev/test/uat/prod interfaces against the local blueprint
         run: python3 "$CATALOG/implementations/spoke-vending/tests/verify_generated.py"
 
+  workload-patterns-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: Validate composed workload patterns and deployment roots
+        working-directory: azure-terraform/alz-module-catalog/module-composition-2.0
+        run: bash scripts/verify.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned security scanner
+        run: python -m pip install "checkov==3.2.500"
+      - name: Scan workload portfolio without suppressing unresolved findings
+        run: checkov -d "$CATALOG/module-composition-2.0" --framework terraform --compact --download-external-modules false
+
   fmt:
     runs-on: ubuntu-latest
     steps:

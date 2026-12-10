@@ -1,0 +1,17 @@
+# Dummy deployment values. Replace with approved subscription, network and workspace contracts.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+deployment_tenant_id = "00000000-0000-0000-0000-000000000001"
+location             = "centralus"
+owner                = "example-application-workspace"
+tags                 = { Application = "example", Environment = "nonprod" }
+resource_group_name  = "example"
+namespace = {
+  mode             = "create"
+  name             = "example-messaging"
+  private_endpoint = { name = "messaging-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.servicebus.windows.net" }
+}
+queues        = { commands = { name = "commands", max_delivery_count = 10 } }
+topics        = { events = { name = "events" } }
+subscriptions = { app = { name = "application", topic_key = "events", sql_filter = "kind = 'approved'" } }
+access        = { sender = { principal_id = "00000000-0000-0000-0000-000000000003", role = "Azure Service Bus Data Sender", queue_key = "commands" } }
+monitoring    = { log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central", diagnostics_owner = "terraform" }
