@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "appcode": "demoapp",
+  "app_name": "demo-application",
+  "application": "Demonstration application",
+  "owner": "Application Operations",
+  "cost_center": "000111",
+  "domain": "internal-apps",
+  "criticality_tier": "tier-2",
+  "data_classification": "confidential",
+  "dr_tier": "silver",
+  "environments": {
+    "dev": {
+      "subscription_id": "00000000-0000-4000-8000-000000000002",
+      "location": "centralus",
+      "address_space": ["10.200.0.0/24"],
+      "subnet_count": 2,
+      "private_endpoint_subnet_key": "private_endpoints",
+      "ipam_reference": "IPAM-DEMO-001",
+      "subnets": {
+        "application": {"address_prefixes": ["10.200.0.0/26"]},
+        "private_endpoints": {"address_prefixes": ["10.200.0.64/27"]}
+      },
+      "services": {
+        "key_vault": {"enabled": true, "sku_name": "standard"},
+        "storage_accounts": {},
+        "monitoring": {"enabled": false},
+        "operations": {},
+        "workload_access_group_ids": {}
+      }
+    }
+  }
+}

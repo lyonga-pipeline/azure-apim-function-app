@@ -23,6 +23,22 @@ env:
   TERRAFORM_VERSION: "1.11.4"
 
 jobs:
+  spoke-vending:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test request validation and deterministic blueprint-only generation
+        run: python3 -m unittest discover -s "$CATALOG/implementations/spoke-vending/tests" -v
+      - name: Validate generated dev/test/uat/prod interfaces against the local blueprint
+        run: python3 "$CATALOG/implementations/spoke-vending/tests/verify_generated.py"
+
   fmt:
     runs-on: ubuntu-latest
     steps:

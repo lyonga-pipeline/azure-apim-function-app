@@ -1,0 +1,28 @@
+{
+  "naming_approved": true,
+  "blueprint_contract_verified": false,
+  "blueprint_source": "app.terraform.io/Compeer-Financial-Services/compeer-workload-spoke/azurerm",
+  "approved_blueprint_versions": ["1.0.2"],
+  "repository_name_template": "compeer-terraform-{app_name}-networking",
+  "project_name_template": "compeer-{appcode}-foundation",
+  "workspace_name_template": "{appcode}-{environment}-spoke-infrastructure",
+  "ado_organization": "Compeer-financial-cloud",
+  "ado_project": "InfrastructureAutomation",
+  "ado_project_id": "f2d21e8a-8698-4a71-86ad-47353e2c575d",
+  "bootstrap_workspace": "compeer-terraform-repo-workspace",
+  "hcp_organization": "Compeer-Financial-Services",
+  "hcp_platform_team_id": "REPLACE_PLATFORM_HCP_TEAM_ID",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "required_reviewer_group_ids": ["REPLACE_PLATFORM_GROUP_ID", "REPLACE_NETWORK_GROUP_ID"],
+  "approved_domains": ["internal-apps"],
+  "approved_locations": ["centralus"],
+  "approved_delegations": ["Microsoft.Web/serverFarms"],
+  "inventory_max_age_hours": 24,
+  "environments": {
+    "dev": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},
+    "test": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},
+    "uat": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},
+    "prod": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}}
+  },
+  "platforms": {}
+}

@@ -1,0 +1,10 @@
+{
+  "observed_at": "2000-01-01T00:00:00Z",
+  "complete": false,
+  "allocations": [],
+  "reserved_ranges": [
+    {"owner": "example-hub", "cidr": "10.102.0.0/21"},
+    {"owner": "example-existing-identity", "cidr": "10.102.8.0/27"},
+    {"owner": "example-existing-pilot", "cidr": "10.102.64.0/27"}
+  ]
+}

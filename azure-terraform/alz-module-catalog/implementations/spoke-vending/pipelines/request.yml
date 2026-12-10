@@ -1,0 +1,64 @@
+# Register as a manually queued Azure DevOps pipeline; run only from protected main.
+trigger: none
+pr: none
+parameters:
+  - name: application
+    displayName: 'Application metadata JSON (see examples/request.example.json; omit environments)'
+    type: string
+    default: '{}'
+  - name: dev
+    displayName: Create dev foundation
+    type: boolean
+    default: true
+  - name: test
+    displayName: Create test foundation
+    type: boolean
+    default: false
+  - name: uat
+    displayName: Create uat foundation
+    type: boolean
+    default: false
+  - name: prod
+    displayName: Create prod foundation
+    type: boolean
+    default: false
+  - name: devNetwork
+    displayName: 'Dev JSON: subscription, VNet CIDRs, subnet count/names/CIDRs, IPAM reference, services'
+    type: string
+    default: '{}'
+  - name: testNetwork
+    displayName: Test network/services JSON
+    type: string
+    default: '{}'
+  - name: uatNetwork
+    displayName: UAT network/services JSON
+    type: string
+    default: '{}'
+  - name: prodNetwork
+    displayName: Prod network/services JSON
+    type: string
+    default: '{}'
+pool:
+  name: platform-vending-protected
+variables:
+  - group: spoke-vending-intake
+jobs:
+  - job: Request
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+    steps:
+      - checkout: self
+        persistCredentials: false
+      - script: python3 azure-terraform/alz-module-catalog/implementations/spoke-vending/scripts/form.py
+        displayName: Validate request, pin approved release and open PR
+        env:
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          TFE_TOKEN: $(spokeRegistryReadToken)
+          APPLICATION_JSON: ${{ parameters.application }}
+          DEV_SELECTED: ${{ parameters.dev }}
+          TEST_SELECTED: ${{ parameters.test }}
+          UAT_SELECTED: ${{ parameters.uat }}
+          PROD_SELECTED: ${{ parameters.prod }}
+          DEV_NETWORK: ${{ parameters.devNetwork }}
+          TEST_NETWORK: ${{ parameters.testNetwork }}
+          UAT_NETWORK: ${{ parameters.uatNetwork }}
+          PROD_NETWORK: ${{ parameters.prodNetwork }}

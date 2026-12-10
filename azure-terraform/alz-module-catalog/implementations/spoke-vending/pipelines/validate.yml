@@ -1,0 +1,27 @@
+# Azure Repos PR validation is configured as a blocking BUILD POLICY, not `pr:`.
+trigger: none
+pr: none
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - checkout: self
+    persistCredentials: false
+  - script: python3 -m unittest discover -s azure-terraform/alz-module-catalog/implementations/spoke-vending/tests -v
+    displayName: Test validation and generated ownership boundaries
+  - script: python3 azure-terraform/alz-module-catalog/implementations/spoke-vending/scripts/automation.py verify
+    displayName: Validate all requests, IPAM overlap and exact reviewed bundles
+    # No write credentials or registry token in an untrusted PR run.
+  - bash: |
+      set -euo pipefail
+      directory="$(Agent.TempDirectory)/spoke-vending-terraform"
+      mkdir -p "$directory"
+      curl --fail --silent --show-error --retry 3 https://releases.hashicorp.com/terraform/1.11.4/terraform_1.11.4_linux_amd64.zip -o "$directory/terraform.zip"
+      printf '%s  %s\n' '1ce994251c00281d6845f0f268637ba50c0005657eb3cf096b92f753b42ef4dc' "$directory/terraform.zip" | sha256sum --check
+      unzip -oq "$directory/terraform.zip" -d "$directory"
+      echo "##vso[task.prependpath]$directory"
+    displayName: Install checksum-pinned Terraform for no-write plan tests
+  # This package is registered only after installation in the existing bootstrap repo.
+  - script: python3 tests/verify_integration.py
+    displayName: Validate integrated legacy and spoke profiles with mocked providers
+    env:
+      TF_CLI_CONFIG_FILE: /dev/null
