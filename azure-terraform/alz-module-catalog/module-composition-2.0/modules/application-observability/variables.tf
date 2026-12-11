@@ -17,6 +17,10 @@ variable "runtime_client_id" {
   description = "User-assigned runtime identity client ID, never a deployment principal."
   type        = string
   default     = null
+  validation {
+    condition     = var.runtime_client_id == null || can(regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.runtime_client_id))
+    error_message = "Supply the runtime identity's client UUID, not an ARM resource ID or credential. IAM must verify that it belongs to the intended runtime identity."
+  }
 }
 variable "publishers" {
   description = "Stable keys and runtime principal IDs; grants stay at this component's scope."

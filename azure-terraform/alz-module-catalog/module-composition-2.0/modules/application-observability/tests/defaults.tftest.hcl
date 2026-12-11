@@ -11,6 +11,98 @@ mock_provider "azurerm" {
     }
   }
 }
+run "reject_malformed_publisher_uuid" {
+  command = plan
+  variables {
+    publishers    = { app = "------------------------------------" }
+    configuration = { enabled = true, naming = { appcode = "orders", domain = "internal-apps", environment = "dev" }, private_link_ready = true, entra_instrumentation_ready = true, manage_telemetry_access = false }
+  }
+  expect_failures = [terraform_data.contract]
+}
+run "reject_malformed_runtime_client_uuid" {
+  command = plan
+  variables { runtime_client_id = "not-a-client-id" }
+  expect_failures = [var.runtime_client_id]
+}
+run "reject_duplicate_publisher_principals_case_insensitively" {
+  command = plan
+  variables {
+    publishers    = { app = "aaaaaaaa-0000-4000-8000-000000000004" }
+    configuration = { enabled = true, naming = { appcode = "orders", domain = "internal-apps", environment = "dev" }, private_link_ready = true, entra_instrumentation_ready = true, publisher_principal_ids = { another_label = "AAAAAAAA-0000-4000-8000-000000000004" } }
+  }
+  expect_failures = [terraform_data.contract]
+}
+run "reject_overriding_an_automatically_wired_identity" {
+  command = plan
+  variables {
+    configuration = { enabled = true, naming = { appcode = "orders", domain = "internal-apps", environment = "dev" }, private_link_ready = true, entra_instrumentation_ready = true, publisher_principal_ids = { app = "00000000-0000-4000-8000-000000000005" } }
+  }
+  expect_failures = [terraform_data.contract]
+}
+run "matching_explicit_publisher_key_creates_only_one_grant" {
+  command = plan
+  variables {
+    configuration = { enabled = true, naming = { appcode = "orders", domain = "internal-apps", environment = "dev" }, private_link_ready = true, entra_instrumentation_ready = true, publisher_principal_ids = { app = "00000000-0000-4000-8000-000000000004" } }
+  }
+  assert {
+    condition     = length(azurerm_role_assignment.publisher) == 1
+    error_message = "Identical explicit and resolved identity keys must not duplicate publisher grants."
+  }
+}
+run "reject_unresolved_identity_selection" {
+  command = plan
+  variables {
+    configuration = { enabled = true, naming = { appcode = "orders", domain = "internal-apps", environment = "dev" }, private_link_ready = true, entra_instrumentation_ready = true, telemetry_identity_keys = ["unresolved"] }
+  }
+  expect_failures = [terraform_data.contract]
+}
+run "external_runtime_rbac_owner_can_disable_grants" {
+  command = plan
+  variables {
+    configuration = { enabled = true, naming = { appcode = "orders", domain = "internal-apps", environment = "dev" }, private_link_ready = true, entra_instrumentation_ready = true, manage_telemetry_access = false }
+  }
+  assert {
+    condition     = length(module.component) == 1 && length(azurerm_role_assignment.publisher) == 0
+    error_message = "An explicit separate runtime RBAC owner must not be duplicated."
+  }
+}
+run "existing_owner_can_explicitly_delegate_component_grants" {
+  command = plan
+  variables {
+    configuration = {
+      enabled                          = true
+      mode                             = "existing"
+      existing                         = { id = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/foundation/providers/Microsoft.Insights/components/orders-existing", owner = "foundation-owner", security_verified = true, evidence_reference = "OBS-existing-reviewed-delegation" }
+      private_link_ready               = true
+      entra_instrumentation_ready      = true
+      manage_existing_telemetry_access = true
+    }
+  }
+  assert {
+    condition     = length(module.component) == 0 && !output.application_insights.managed_here && output.application_insights.owner == "foundation-owner" && length(azurerm_role_assignment.publisher) == 1 && azurerm_role_assignment.publisher["app"].scope == "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/foundation/providers/Microsoft.Insights/components/orders-existing"
+    error_message = "Explicit delegation grants only component-scoped publishing and never adopts the component."
+  }
+}
+run "reuse_rejects_unverified_security_attestation" {
+  command = plan
+  variables {
+    configuration = {
+      enabled                     = true
+      mode                        = "existing"
+      existing                    = { id = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/foundation/providers/Microsoft.Insights/components/orders-existing", owner = "foundation-owner", security_verified = false, evidence_reference = "pending-review" }
+      private_link_ready          = true
+      entra_instrumentation_ready = true
+    }
+  }
+  expect_failures = [var.configuration]
+}
+run "query_exception_does_not_authorize_public_ingestion" {
+  command = plan
+  variables {
+    configuration = { enabled = true, naming = { appcode = "orders", domain = "internal-apps", environment = "dev" }, private_link_ready = true, entra_instrumentation_ready = true, internet_ingestion_enabled = true, approved_security_exception = { reference = "SEC-query-only", allow_public_query = true } }
+  }
+  expect_failures = [var.configuration]
+}
 variables {
   location                   = "centralus"
   resource_group_name        = "orders-app"

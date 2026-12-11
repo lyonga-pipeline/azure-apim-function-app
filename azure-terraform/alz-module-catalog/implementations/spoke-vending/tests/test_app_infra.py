@@ -393,6 +393,147 @@ class ApplicationInfrastructureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "self-approve"):
             self.check()
 
+    def test_security_relaxations_require_their_specific_approval_at_intake(self):
+        telemetry = self.telemetry()
+        for setting, permission in {
+            "local_authentication_enabled": "allow_local_authentication",
+            "internet_ingestion_enabled": "allow_public_ingestion",
+            "internet_query_enabled": "allow_public_query",
+        }.items():
+            with self.subTest(setting=setting):
+                telemetry[setting] = True
+                with self.assertRaisesRegex(
+                    ValueError, "specific approved security exception"
+                ):
+                    self.check()
+                exception = {"reference": "SEC-scoped-fixture", permission: True}
+                telemetry["approved_security_exception"] = exception
+                credentials(self.request, self.config, "dev")[
+                    "application_insights_security_exception"
+                ] = exception
+                self.check()
+                del telemetry[setting]
+                del telemetry["approved_security_exception"]
+
+    def test_security_flags_cannot_use_truthy_strings_or_numbers(self):
+        telemetry = self.telemetry()
+        for setting in (
+            "local_authentication_enabled",
+            "internet_ingestion_enabled",
+            "internet_query_enabled",
+        ):
+            for value in ("false", "true", 0, 1, None):
+                with self.subTest(setting=setting, value=value):
+                    telemetry[setting] = value
+                    with self.assertRaisesRegex(ValueError, "must be boolean"):
+                        self.check()
+            del telemetry[setting]
+
+    def test_blank_security_approval_reference_is_rejected(self):
+        telemetry = self.telemetry()
+        telemetry["local_authentication_enabled"] = True
+        exception = {"reference": " ", "allow_local_authentication": True}
+        telemetry["approved_security_exception"] = exception
+        credentials(self.request, self.config, "dev")[
+            "application_insights_security_exception"
+        ] = exception
+        with self.assertRaisesRegex(ValueError, "specific approved security exception"):
+            self.check()
+
+    def test_explicit_public_compatibility_exception_is_supported(self):
+        telemetry = self.telemetry()
+        exception = {
+            "reference": "SEC-approved-test-only",
+            "allow_public_ingestion": True,
+            "allow_public_query": True,
+            "allow_local_authentication": True,
+        }
+        telemetry.update(
+            {
+                "internet_ingestion_enabled": True,
+                "internet_query_enabled": True,
+                "local_authentication_enabled": True,
+                "private_link_ready": False,
+                "entra_instrumentation_ready": False,
+                "approved_security_exception": exception,
+            }
+        )
+        credentials(self.request, self.config, "dev")[
+            "application_insights_security_exception"
+        ] = exception
+        self.check()
+
+    def test_query_exception_cannot_approve_public_ingestion(self):
+        telemetry = self.telemetry()
+        telemetry["internet_ingestion_enabled"] = True
+        exception = {"reference": "SEC-query-only", "allow_public_query": True}
+        telemetry["approved_security_exception"] = exception
+        credentials(self.request, self.config, "dev")[
+            "application_insights_security_exception"
+        ] = exception
+        with self.assertRaisesRegex(ValueError, "specific approved security exception"):
+            self.check()
+
+    def test_telemetry_approval_is_not_shared_between_environments(self):
+        self.request, self.config, self.inventory = app_fixture(("dev", "prod"))
+        telemetry = self.telemetry()
+        exception = {"reference": "SEC-dev-only", "allow_public_ingestion": True}
+        telemetry.update(
+            {
+                "internet_ingestion_enabled": True,
+                "approved_security_exception": exception,
+            }
+        )
+        credentials(self.request, self.config, "dev")[
+            "application_insights_security_exception"
+        ] = exception
+        self.request["application_infrastructure"]["environments"]["prod"]["inputs"][
+            "monitoring"
+        ]["application_insights"] = copy.deepcopy(telemetry)
+        with self.assertRaisesRegex(ValueError, "self-approve"):
+            self.check()
+
+    def test_unresolved_identity_selectors_fail_at_intake_for_other_hosts(self):
+        self.request, self.config, self.inventory = app_fixture(pattern="aks")
+        self.config["application_infrastructure"]["patterns"]["aks"][
+            "contract_revisions"
+        ] = {"2.0.0": "application-insights-v1"}
+        self.request["application_infrastructure"]["environments"]["dev"]["inputs"] = {
+            "monitoring": {
+                "application_insights": {
+                    "enabled": True,
+                    "telemetry_identity_keys": ["not-a-cluster-identity"],
+                }
+            }
+        }
+        with self.assertRaisesRegex(
+            ValueError, "identity selectors require resource-services"
+        ):
+            self.check()
+
+    def test_private_and_instrumentation_readiness_fail_before_bootstrap(self):
+        telemetry = self.telemetry()
+        for setting, message in {
+            "private_link_ready": "Verify private telemetry connectivity",
+            "entra_instrumentation_ready": "Verify supported Entra instrumentation",
+        }.items():
+            telemetry[setting] = False
+            with self.assertRaisesRegex(ValueError, message):
+                self.check()
+            telemetry[setting] = True
+        for setting in (
+            "private_link_ready",
+            "entra_instrumentation_ready",
+            "manage_telemetry_access",
+            "manage_existing_telemetry_access",
+        ):
+            telemetry[setting] = "true"
+            with self.assertRaisesRegex(ValueError, "must be boolean"):
+                self.check()
+            del telemetry[setting]
+            if setting in ("private_link_ready", "entra_instrumentation_ready"):
+                telemetry[setting] = True
+
     def test_malformed_monitoring_destination_is_rejected(self):
         self.telemetry()
         self.request["application_infrastructure"]["environments"]["dev"]["inputs"][

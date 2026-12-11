@@ -243,6 +243,55 @@ def validate(request, config):
                 ),
                 "Application callers cannot self-approve telemetry security exceptions",
             )
+            for setting, permission in {
+                "local_authentication_enabled": "allow_local_authentication",
+                "internet_ingestion_enabled": "allow_public_ingestion",
+                "internet_query_enabled": "allow_public_query",
+            }.items():
+                require(
+                    setting not in telemetry or type(telemetry[setting]) is bool,
+                    f"Telemetry {setting} must be boolean",
+                )
+                if telemetry.get(setting, False):
+                    require(
+                        isinstance(exception, dict)
+                        and exception.get(permission) is True
+                        and isinstance(exception.get("reference"), str)
+                        and bool(exception["reference"].strip()),
+                        f"Telemetry {setting} requires its specific approved security exception",
+                    )
+            selected_identities = telemetry.get("telemetry_identity_keys", [])
+            require(
+                isinstance(selected_identities, list)
+                and all(isinstance(key, str) for key in selected_identities)
+                and (
+                    not selected_identities or option["pattern"] == "resource-services"
+                ),
+                "Telemetry identity selectors require resource-services; other hosts use their runtime identity or explicit publisher principal IDs",
+            )
+            for setting in (
+                "private_link_ready",
+                "entra_instrumentation_ready",
+                "manage_telemetry_access",
+                "manage_existing_telemetry_access",
+            ):
+                require(
+                    setting not in telemetry or type(telemetry[setting]) is bool,
+                    f"Telemetry {setting} must be boolean",
+                )
+            require(
+                telemetry.get("local_authentication_enabled", False)
+                or telemetry.get("entra_instrumentation_ready") is True,
+                "Verify supported Entra instrumentation before requesting telemetry",
+            )
+            require(
+                (
+                    telemetry.get("internet_ingestion_enabled", False)
+                    and telemetry.get("internet_query_enabled", False)
+                )
+                or telemetry.get("private_link_ready") is True,
+                "Verify private telemetry connectivity before requesting private-only ingestion or querying",
+            )
             require(
                 not spec.get("services", {})
                 .get("monitoring", {})

@@ -57,8 +57,20 @@ resource "terraform_data" "contract" {
       error_message = "New telemetry resources require the mandatory centrally governed application tags."
     }
     precondition {
-      condition     = trimspace(var.owner) != "" && alltrue([for id in values(local.publisher_ids) : can(regex("^[0-9a-fA-F-]{36}$", id))])
+      condition     = trimspace(var.owner) != "" && alltrue([for id in values(local.publisher_ids) : can(regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", id))])
       error_message = "Identify the owning application workspace and valid runtime publisher principal IDs."
+    }
+    precondition {
+      condition     = !local.manage_access || length(distinct([for id in values(local.publisher_ids) : try(lower(id), "")])) == length(local.publisher_ids)
+      error_message = "Each managed telemetry publisher principal must appear once; duplicate keys for the same principal would create conflicting Azure role assignments."
+    }
+    precondition {
+      condition     = alltrue([for key in setintersection(toset(keys(var.publishers)), toset(keys(var.configuration.publisher_principal_ids))) : try(lower(var.publishers[key]), "") == try(lower(var.configuration.publisher_principal_ids[key]), "")])
+      error_message = "Explicit publisher IDs must not replace a composition-resolved runtime identity under the same key."
+    }
+    precondition {
+      condition     = alltrue([for key in var.configuration.telemetry_identity_keys : contains(keys(var.publishers), key)])
+      error_message = "Telemetry identity keys must resolve through the parent composition. Select declared identities in resource-services; other hosts use explicit publisher_principal_ids or their automatically wired runtime identity."
     }
     precondition {
       condition     = !var.configuration.alerts.enabled || lookup({ PT1M = 1, PT5M = 5, PT15M = 15, PT30M = 30, PT1H = 60, PT6H = 360, PT12H = 720, P1D = 1440 }, var.configuration.alerts.window_size, 0) >= lookup({ PT1M = 1, PT5M = 5, PT15M = 15, PT30M = 30, PT1H = 60 }, var.configuration.alerts.frequency, 1)
@@ -102,7 +114,7 @@ module "failed_requests" {
   severity            = var.configuration.alerts.severity
   frequency           = var.configuration.alerts.frequency
   window_size         = var.configuration.alerts.window_size
-  description         = "Application-owned failed-request SLO routed through existing enterprise action groups."
+  description         = "Application-owned failed-request threshold alert routed through existing enterprise action groups."
   criteria = {
     failed_requests = {
       metric_namespace = "Microsoft.Insights/components"

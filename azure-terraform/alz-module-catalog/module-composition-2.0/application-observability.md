@@ -1,6 +1,8 @@
 # Application-Owned Observability
 
 Application Insights follows the application lifecycle, not the network spoke.
+See the [best-practice alignment and qualification checklist](application-observability-review.md)
+for the reviewed controls and remaining production gates.
 New components and optional application alerts belong in the application
 environment's existing infrastructure HCP workspace, state, subscription and
 resource group. No additional telemetry workspace or shared deployment identity
@@ -85,6 +87,8 @@ Direct module callers must obtain approval through protected configuration and
 review; Terraform input values alone cannot establish organizational approval.
 Vending scopes protected exceptions to the selected application/environment and
 rejects self-approved exceptions and mismatched LAW/naming inputs.
+Intake also checks each requested security relaxation against its specific
+approved permission and requires boolean readiness attestations before bootstrap.
 Azure Policy and RBAC remain independent controls; this change deploys no Deny
 policy and is not evidence to close an operational acceptance item.
 
@@ -106,6 +110,10 @@ For `resource-services`, select enabled declared runtime identities with
 workload federation, Container Apps/VMSS instrumentation and APIM telemetry
 integration separately through their delivery owners; a component alone does
 not enable telemetry. Never put deployment identities in publisher lists.
+Use each managed principal once across resolved and explicit publishers. Aliases
+for the same principal are rejected case-insensitively to avoid duplicate Azure
+role assignments. An explicit key cannot override a resolved runtime identity,
+and unresolved identity selections fail rather than silently doing nothing.
 
 Use `mode = "existing"` plus
 `existing = { id = "<component ARM ID>", owner = "<current workspace>", security_verified = true, evidence_reference = "<approved evidence>" }`
@@ -117,6 +125,9 @@ Reuse makes no component changes and creates no publisher grants by default.
 `manage_existing_telemetry_access = true` explicitly permits component-scoped
 grants after owner review; `manage_telemetry_access = false` disables grants in
 either mode. Optional app alerts still belong to the app state.
+Sampling/cap/security flags do not reconfigure a reused component; changes to it
+must go through its current owner. The optional failed-request count alert is a
+configurable baseline, not a workload SLO/error-budget or availability guarantee.
 
 ## Release and Live Gates
 

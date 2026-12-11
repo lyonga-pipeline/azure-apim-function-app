@@ -41,10 +41,14 @@ export TF_DATA_DIR="$work/function-stack"
 terraform -chdir="$base/implementations/function-stack" init -backend=false -input=false -no-color
 terraform -chdir="$base/implementations/function-stack" validate -no-color
 terraform -chdir="$base/implementations/function-stack" test -no-color
-unset TF_DATA_DIR
+export TF_DATA_DIR="$work/ownership-contract"
 terraform -chdir="$base/examples/ownership-contract" init -backend=false -input=false -no-color
 terraform -chdir="$base/examples/ownership-contract" test -no-color
 export TF_DATA_DIR="$work/linux-web-app-module"
 terraform -chdir="$base/../modules/terraform-azurerm-compeer-linux-web-app" init -backend=false -input=false -no-color
 terraform -chdir="$base/../modules/terraform-azurerm-compeer-linux-web-app" validate -no-color
 terraform -chdir="$base/../modules/terraform-azurerm-compeer-linux-web-app" test -no-color
+export TF_DATA_DIR="$work/application-insights-module"
+terraform -chdir="$base/../modules/terraform-azurerm-compeer-application-insights" init -backend=false -input=false -no-color
+terraform -chdir="$base/../modules/terraform-azurerm-compeer-application-insights" validate -no-color
+terraform -chdir="$base/../modules/terraform-azurerm-compeer-application-insights" test -no-color
