@@ -1,5 +1,10 @@
 # Deploy web-app
 
+Optional `monitoring.application_insights` creates or explicitly reuses an
+app-owned component linked to the approved central LAW. It defaults off and
+never adopts spoke resources. See [ownership, secure defaults, approved overrides
+and live gates](../../application-observability.md).
+
 Creates a private Windows or Linux .NET Web App on dedicated Premium v3 hosting. App delivery owns code; Terraform owns resource configuration.
 
 1. Create/select the approved HCP workspace or configure the approved remote backend before applying. Use an environment-specific federated identity; do not embed credentials in files.

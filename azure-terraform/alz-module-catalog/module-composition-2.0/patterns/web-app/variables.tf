@@ -51,10 +51,40 @@ variable "private_endpoint" {
 }
 variable "monitoring" {
   type = object({
-    application_insights_connection_string = string
+    application_insights = optional(object({
+      enabled                          = optional(bool, false)
+      mode                             = optional(string, "create")
+      naming                           = optional(object({ appcode = string, domain = string, environment = string }))
+      existing                         = optional(object({ id = string, owner = string, security_verified = bool, evidence_reference = string }))
+      sampling_percentage              = optional(number, 100)
+      daily_data_cap_gb                = optional(number, 5)
+      private_link_ready               = optional(bool, false)
+      entra_instrumentation_ready      = optional(bool, false)
+      local_authentication_enabled     = optional(bool, false)
+      internet_ingestion_enabled       = optional(bool, false)
+      internet_query_enabled           = optional(bool, false)
+      approved_security_exception      = optional(object({ reference = string, allow_local_authentication = optional(bool, false), allow_public_ingestion = optional(bool, false), allow_public_query = optional(bool, false) }))
+      publisher_principal_ids          = optional(map(string), {})
+      telemetry_identity_keys          = optional(set(string), [])
+      manage_telemetry_access          = optional(bool, true)
+      manage_existing_telemetry_access = optional(bool, false)
+      alerts = optional(object({
+        enabled          = optional(bool, false)
+        threshold        = optional(number, 10)
+        severity         = optional(number, 2)
+        frequency        = optional(string, "PT5M")
+        window_size      = optional(string, "PT5M")
+        action_group_ids = optional(set(string), [])
+      }), {})
+    }), {})
+    application_insights_connection_string = optional(string)
     log_analytics_workspace_id             = string
     diagnostics_owner                      = string
   })
+  validation {
+    condition     = !(var.monitoring.application_insights.enabled && var.monitoring.application_insights_connection_string != null)
+    error_message = "Choose the app-owned create/reuse capability or a legacy connection string, not both."
+  }
   validation {
     condition     = contains(["terraform", "policy"], var.monitoring.diagnostics_owner)
     error_message = "Select one diagnostics writer: terraform or policy."
@@ -83,7 +113,7 @@ variable "application_settings" {
   default     = {}
   validation {
     condition = alltrue([for k in keys(var.application_settings) :
-      !startswith(lower(k), "website_") && lower(k) != "applicationinsights_connection_string"
+      !startswith(lower(k), "website_") && !contains(["applicationinsights_connection_string", "applicationinsights_authentication_string", "appinsights_instrumentationkey"], lower(k))
     ])
     error_message = "Deployment and monitoring settings are reserved."
   }

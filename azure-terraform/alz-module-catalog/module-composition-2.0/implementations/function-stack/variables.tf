@@ -98,7 +98,34 @@ variable "key_vaults" {
 }
 variable "monitoring" {
   description = "Select the sole diagnostics writer. Terraform attaches created vaults and storage service logs to the existing central LAW."
-  type        = object({ log_analytics_workspace_id = string, diagnostics_owner = string })
+  type = object({
+    application_insights = optional(object({
+      enabled                          = optional(bool, false)
+      mode                             = optional(string, "create")
+      naming                           = optional(object({ appcode = string, domain = string, environment = string }))
+      existing                         = optional(object({ id = string, owner = string, security_verified = bool, evidence_reference = string }))
+      sampling_percentage              = optional(number, 100)
+      daily_data_cap_gb                = optional(number, 5)
+      private_link_ready               = optional(bool, false)
+      entra_instrumentation_ready      = optional(bool, false)
+      local_authentication_enabled     = optional(bool, false)
+      internet_ingestion_enabled       = optional(bool, false)
+      internet_query_enabled           = optional(bool, false)
+      approved_security_exception      = optional(object({ reference = string, allow_local_authentication = optional(bool, false), allow_public_ingestion = optional(bool, false), allow_public_query = optional(bool, false) }))
+      publisher_principal_ids          = optional(map(string), {})
+      telemetry_identity_keys          = optional(set(string), [])
+      manage_telemetry_access          = optional(bool, true)
+      manage_existing_telemetry_access = optional(bool, false)
+      alerts = optional(object({
+        enabled          = optional(bool, false)
+        threshold        = optional(number, 10)
+        severity         = optional(number, 2)
+        frequency        = optional(string, "PT5M")
+        window_size      = optional(string, "PT5M")
+        action_group_ids = optional(set(string), [])
+      }), {})
+    }), {})
+  log_analytics_workspace_id = string, diagnostics_owner = string })
   validation {
     condition     = contains(["terraform", "policy"], var.monitoring.diagnostics_owner)
     error_message = "Select terraform or policy for diagnostics ownership."
@@ -158,7 +185,7 @@ variable "application" {
     private_endpoint_name                  = string
     private_endpoint_subnet_id             = string
     app_service_private_dns_zone_id        = string
-    application_insights_connection_string = string
+    application_insights_connection_string = optional(string)
   })
   validation {
     condition     = try(var.identities[var.application.identity_key].enabled && var.storage_accounts[var.application.host_storage_key].enabled, false)

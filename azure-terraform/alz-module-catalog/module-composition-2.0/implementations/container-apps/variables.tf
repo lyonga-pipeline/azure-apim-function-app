@@ -13,6 +13,32 @@ variable "tags" {
 }
 variable "monitoring" {
   type = object({
+    application_insights = optional(object({
+      enabled                          = optional(bool, false)
+      mode                             = optional(string, "create")
+      naming                           = optional(object({ appcode = string, domain = string, environment = string }))
+      existing                         = optional(object({ id = string, owner = string, security_verified = bool, evidence_reference = string }))
+      sampling_percentage              = optional(number, 100)
+      daily_data_cap_gb                = optional(number, 5)
+      private_link_ready               = optional(bool, false)
+      entra_instrumentation_ready      = optional(bool, false)
+      local_authentication_enabled     = optional(bool, false)
+      internet_ingestion_enabled       = optional(bool, false)
+      internet_query_enabled           = optional(bool, false)
+      approved_security_exception      = optional(object({ reference = string, allow_local_authentication = optional(bool, false), allow_public_ingestion = optional(bool, false), allow_public_query = optional(bool, false) }))
+      publisher_principal_ids          = optional(map(string), {})
+      telemetry_identity_keys          = optional(set(string), [])
+      manage_telemetry_access          = optional(bool, true)
+      manage_existing_telemetry_access = optional(bool, false)
+      alerts = optional(object({
+        enabled          = optional(bool, false)
+        threshold        = optional(number, 10)
+        severity         = optional(number, 2)
+        frequency        = optional(string, "PT5M")
+        window_size      = optional(string, "PT5M")
+        action_group_ids = optional(set(string), [])
+      }), {})
+    }), {})
     log_analytics_workspace_id = string
     diagnostics_owner          = optional(string, "terraform")
   })

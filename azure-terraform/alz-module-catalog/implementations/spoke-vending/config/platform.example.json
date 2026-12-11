@@ -31,7 +31,7 @@
     "workspace_name_template": "{appcode}-{environment}-app-infrastructure",
     "required_reviewer_group_ids": ["REPLACE_PLATFORM_GROUP_ID", "REPLACE_APPLICATION_GROUP_ID"],
     "patterns": {
-      "resource-services": {"source": "REPLACE_PUBLISHED_2_0_REGISTRY_SOURCE", "approved_versions": [], "contract_verified": false, "dns_ownership_verified": false}
+      "resource-services": {"source": "REPLACE_PUBLISHED_2_0_REGISTRY_SOURCE", "approved_versions": [], "contract_revisions": {}, "contract_verified": false, "dns_ownership_verified": false}
     },
     "environments": {
       "dev": {"agent_pool_id": "REPLACE_PRIVATE_AGENT_POOL", "subscriptions": {}, "hcp_status_check": {"name_template": "REPLACE_OBSERVED_NAME_{workspace}", "genre": "REPLACE_OBSERVED_HCP_GENRE", "author_id": "REPLACE_STATUS_PUBLISHER_UUID"}},

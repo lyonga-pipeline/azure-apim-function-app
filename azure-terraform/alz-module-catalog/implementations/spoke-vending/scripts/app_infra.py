@@ -41,9 +41,18 @@ def enabled(request):
     return option["enabled"]
 
 
-def contract(pattern):
+def contract(pattern, revision="base"):
     require(pattern in PATTERNS, "Select a supported 2.0 application pattern")
-    path = ROOT / "contracts/application" / pattern / "variables.tf.snapshot"
+    require(
+        revision in ("base", "application-insights-v1"),
+        "Unknown approved app input contract revision",
+    )
+    filename = (
+        "variables.tf.snapshot"
+        if revision == "base"
+        else f"variables.{revision}.tf.snapshot"
+    )
+    path = ROOT / "contracts/application" / pattern / filename
     require(path.is_file(), "Self-contained 2.0 pattern contract is missing")
     content = path.read_text()
     return content, re.findall(r'^variable "([a-z_]+)"', content, re.MULTILINE)
@@ -192,6 +201,64 @@ def validate(request, config):
             "Unknown or platform-owned app input",
         )
         no_secrets(values)
+        monitoring = values.get("monitoring", {})
+        require(
+            isinstance(monitoring, dict), "Application monitoring must be an object"
+        )
+        expected_law = config["platforms"][env]["platform"][
+            "log_analytics_workspace_id"
+        ]
+        if "log_analytics_workspace_id" in monitoring:
+            require(
+                isinstance(monitoring["log_analytics_workspace_id"], str)
+                and monitoring["log_analytics_workspace_id"].lower()
+                == expected_law.lower(),
+                "Application monitoring must use the approved central LAW",
+            )
+        telemetry = monitoring.get("application_insights", {})
+        require(
+            isinstance(telemetry, dict),
+            "Application Insights configuration must be an object",
+        )
+        require(
+            "enabled" not in telemetry or type(telemetry["enabled"]) is bool,
+            "Telemetry enablement must be boolean",
+        )
+        if telemetry.get("enabled", False):
+            expected_naming = {
+                "appcode": request["appcode"],
+                "domain": request["domain"],
+                "environment": env,
+            }
+            require(
+                telemetry.get("naming", expected_naming) == expected_naming,
+                "Telemetry naming is platform governed",
+            )
+            exception = telemetry.get("approved_security_exception")
+            require(
+                exception is None
+                or exception
+                == credentials(request, config, env).get(
+                    "application_insights_security_exception"
+                ),
+                "Application callers cannot self-approve telemetry security exceptions",
+            )
+            require(
+                not spec.get("services", {})
+                .get("monitoring", {})
+                .get("create_application_insights", False)
+                or telemetry.get("mode", "create") == "existing",
+                "Create Application Insights in only one state; reuse existing foundation telemetry",
+            )
+            if "release" in option:
+                require(
+                    approved.get("contract_revisions", {}).get(
+                        option["release"]["version"], "base"
+                    )
+                    == "application-insights-v1",
+                    "Select a published telemetry-capable release with its approved input contract revision",
+                )
+                contract(option["pattern"], "application-insights-v1")
         environment = settings["environments"][env]
         require(
             environment["agent_pool_id"].startswith("apool-"),
@@ -344,7 +411,12 @@ def render(request, config):
         "release" in option,
         "Resolve the approved app pattern release before generation",
     )
-    variables, inputs = contract(option["pattern"])
+    revision = (
+        profile(request, config)
+        .get("contract_revisions", {})
+        .get(option["release"]["version"], "base")
+    )
+    variables, inputs = contract(option["pattern"], revision)
     app_names = naming(request, config)
     foundation = names(request, config)
     files = {
@@ -376,6 +448,40 @@ def render(request, config):
         }
         if "tenant_id" in inputs:
             values["tenant_id"] = config["tenant_id"]
+        monitoring = values.get("monitoring", {})
+        if monitoring.get("application_insights", {}).get("enabled", False):
+            require(
+                revision == "application-insights-v1",
+                "App-owned telemetry requires an approved telemetry-capable pattern release",
+            )
+            monitoring = {
+                **monitoring,
+                "log_analytics_workspace_id": config["platforms"][env]["platform"][
+                    "log_analytics_workspace_id"
+                ],
+            }
+            monitoring["application_insights"] = {
+                **monitoring["application_insights"],
+                "naming": {
+                    "appcode": request["appcode"],
+                    "domain": request["domain"],
+                    "environment": env,
+                },
+            }
+            values["monitoring"] = monitoring
+            values["tags"].update(
+                {
+                    "appcode": request["appcode"],
+                    "source_repo": f'ado://{config["ado_organization"]}/{config["ado_project"]}/{app_names["repository"]}',
+                    "created_on": config["request_created_on"],
+                    "criticality_tier": request["criticality_tier"],
+                    "data_classification": request["data_classification"],
+                    "lifecycle_state": "active",
+                    "cost_center": request["cost_center"],
+                    "gl_category": "cloud-infrastructure",
+                    "dr_tier": request["dr_tier"],
+                }
+            )
 
         def emit(name, document):
             files[prefix + name + ".tf.json"] = json.dumps(document, indent=2) + "\n"

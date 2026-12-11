@@ -1,5 +1,10 @@
 # Internal API Management
 
+Optional `monitoring.application_insights` creates or explicitly reuses an
+app-owned component linked to the approved central LAW. It defaults off and
+never adopts spoke resources. See [ownership, secure defaults, approved overrides
+and live gates](../../application-observability.md).
+
 Composes a classic Premium API Management service in internal VNet mode, with multiple zones, user-assigned identity, TLS 1.0/1.1 and SSL disabled, no tenant access credentials, closed developer sign-up, and central diagnostics. This is a private gateway infrastructure profile, not a generic wrapper for all APIM tiers.
 
 ## Network prerequisites

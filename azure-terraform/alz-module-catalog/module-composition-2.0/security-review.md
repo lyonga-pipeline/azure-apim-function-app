@@ -19,3 +19,29 @@ Implemented follow-ups include Key Vault CSI rotation, explicit AKS pod density,
 | Function App CKV_AZURE_145: TLS | Pattern supplies TLS 1.2 through the composed site config. Review the resolved plan and scanner evaluation of the child module, and confirm client minimums; change to a higher supported TLS profile if the approved standard requires it. |
 
 No item above is marked accepted merely because it has an explanation. Security/SRE and the owning team must record remediation or an approved, scoped exception. Publish/version and production deployment remain blocked on unresolved required controls, live private-network/authentication/telemetry tests and application recovery evidence.
+
+## App Telemetry Regression Scan
+
+On December 10, 2026, Checkov 3.2.500 scanned the entire 2.0 directory
+(patterns, implementations and composed local modules), without suppression or
+external module downloads: 73 passed, 17 failed, zero skipped, zero parsing errors.
+An isolated archive of the pre-change commit, scanned at the same directory
+scope, reported 96 passed and 15 failed. Graph/resource counts differ as the new
+optional composition is traversed; totals are not a coverage equivalence claim.
+
+The additional two reported findings are CKV_AZURE_80 on the Windows Web pattern
+and Web stack. The runtime default was already .NET 10 before this change.
+This scanner rule only accepts application-stack `dotnet_version = "v8.0"`
+(and legacy `dotnet_framework_version = "v6.0"`), so the newly resolved .NET 10
+graph fails its hard-coded list. No runtime downgrade or blanket suppression was
+added. Validate the actual supported runtime/plan and obtain a narrowly scoped
+scanner-rule update or disposition. The other 15 failed check/resource pairs
+match the baseline. The security scan is not green and these results do not
+approve production deployment.
+
+The new telemetry helper's 16 mocked checks cover secure defaults, cap/sampling,
+central LAW reuse binding, explicit exceptions, private-path and instrumentation
+attestations, mandatory tags, alert routing/timing, default-off behavior and
+component-scoped publisher RBAC. They cannot establish actual private ingestion,
+SDK authentication, cross-app query isolation or alert delivery; use the
+[live qualification gates](application-observability.md#release-and-live-gates).

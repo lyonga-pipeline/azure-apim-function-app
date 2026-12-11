@@ -92,7 +92,9 @@ module "function" {
     AzureWebJobsStorage__accountName = var.host_storage.name
     AzureWebJobsStorage__credential  = "managedidentity"
     AzureWebJobsStorage__clientId    = var.identity.client_id
-  })
+    }, var.monitoring.application_insights.enabled && !var.monitoring.application_insights.local_authentication_enabled ? {
+    APPLICATIONINSIGHTS_AUTHENTICATION_STRING = module.application_observability[0].authentication_string
+  } : {})
   site_config = [{
     always_on                              = true
     ftps_state                             = "Disabled"
@@ -104,7 +106,7 @@ module "function" {
     vnet_route_all_enabled                 = var.runtime.route_all_enabled
     health_check_path                      = var.runtime.health_check_path
     health_check_eviction_time_in_min      = var.runtime.health_check_eviction_time_in_min
-    application_insights_connection_string = var.monitoring.application_insights_connection_string
+    application_insights_connection_string = var.monitoring.application_insights.enabled ? module.application_observability[0].connection_string : var.monitoring.application_insights_connection_string
     application_stack                      = { dotnet_version = var.runtime.dotnet_version, use_dotnet_isolated_runtime = true }
   }]
   tags       = local.tags

@@ -303,12 +303,121 @@ class ApplicationInfrastructureTests(unittest.TestCase):
     def test_snapshot_contracts_match_local_2_0_patterns(self):
         native = ROOT.parents[1] / "module-composition-2.0/patterns"
         for pattern in PATTERNS:
+            folder = ROOT / "contracts/application" / pattern
+            modern = folder / "variables.application-insights-v1.tf.snapshot"
             self.assertEqual(
                 (
-                    ROOT / "contracts/application" / pattern / "variables.tf.snapshot"
+                    modern if modern.exists() else folder / "variables.tf.snapshot"
                 ).read_text(),
                 (native / pattern / "variables.tf").read_text(),
             )
+
+    def telemetry(self):
+        approved = self.config["application_infrastructure"]["patterns"][
+            "resource-services"
+        ]
+        approved["contract_revisions"] = {"2.0.0": "application-insights-v1"}
+        monitoring = self.request["application_infrastructure"]["environments"]["dev"][
+            "inputs"
+        ]["monitoring"]
+        monitoring["application_insights"] = {
+            "enabled": True,
+            "private_link_ready": True,
+            "entra_instrumentation_ready": True,
+        }
+        return monitoring["application_insights"]
+
+    def test_telemetry_revision_keeps_existing_bundle_contract_frozen(self):
+        files = render(self.request, self.config)
+        base_contract = files[PREFIX + "environments/dev/variables.tf"]
+        self.assertNotIn("entra_instrumentation_ready", base_contract)
+        self.telemetry()
+        self.check()
+        updated = render(self.request, self.config)
+        self.assertIn(
+            "entra_instrumentation_ready",
+            updated[PREFIX + "environments/dev/variables.tf"],
+        )
+        values = json.loads(updated[PREFIX + "environments/dev/terraform.tfvars.json"])
+        self.assertEqual(
+            values["monitoring"]["application_insights"]["naming"],
+            {
+                "appcode": "demoapp",
+                "domain": self.request["domain"],
+                "environment": "dev",
+            },
+        )
+        self.assertIn("created_on", values["tags"])
+        self.assertIn("source_repo", values["tags"])
+
+    def test_telemetry_cannot_use_a_legacy_contract_silently(self):
+        self.telemetry()
+        self.config["application_infrastructure"]["patterns"]["resource-services"].pop(
+            "contract_revisions"
+        )
+        with self.assertRaisesRegex(ValueError, "telemetry-capable"):
+            self.check()
+
+    def test_application_cannot_retarget_the_central_workspace(self):
+        self.telemetry()
+        monitoring = self.request["application_infrastructure"]["environments"]["dev"][
+            "inputs"
+        ]["monitoring"]
+        monitoring["log_analytics_workspace_id"] = "another-workspace"
+        with self.assertRaisesRegex(ValueError, "central LAW"):
+            self.check()
+
+    def test_application_cannot_self_approve_a_security_exception(self):
+        telemetry = self.telemetry()
+        telemetry["local_authentication_enabled"] = True
+        telemetry["approved_security_exception"] = {
+            "reference": "unapproved",
+            "allow_local_authentication": True,
+        }
+        with self.assertRaisesRegex(ValueError, "self-approve"):
+            self.check()
+        credentials(self.request, self.config, "dev")[
+            "application_insights_security_exception"
+        ] = telemetry["approved_security_exception"]
+        self.check()
+
+    def test_pattern_wide_exception_does_not_authorize_an_application(self):
+        telemetry = self.telemetry()
+        telemetry["approved_security_exception"] = {
+            "reference": "another-app",
+            "allow_public_ingestion": True,
+        }
+        self.config["application_infrastructure"]["patterns"]["resource-services"][
+            "application_insights_security_exception"
+        ] = telemetry["approved_security_exception"]
+        with self.assertRaisesRegex(ValueError, "self-approve"):
+            self.check()
+
+    def test_malformed_monitoring_destination_is_rejected(self):
+        self.telemetry()
+        self.request["application_infrastructure"]["environments"]["dev"]["inputs"][
+            "monitoring"
+        ]["log_analytics_workspace_id"] = None
+        with self.assertRaisesRegex(ValueError, "central LAW"):
+            self.check()
+
+    def test_application_cannot_retarget_the_telemetry_name(self):
+        self.telemetry()["naming"] = {
+            "appcode": "other",
+            "domain": "internal-apps",
+            "environment": "prod",
+        }
+        with self.assertRaisesRegex(ValueError, "naming"):
+            self.check()
+
+    def test_new_application_and_spoke_cannot_both_create_insights(self):
+        self.telemetry()
+        self.request["environments"]["dev"]["services"]["monitoring"] = {
+            "enabled": True,
+            "create_application_insights": True,
+        }
+        with self.assertRaisesRegex(ValueError, "only one state"):
+            self.check()
 
     def test_generated_app_root_is_pinned_and_foundation_gated(self):
         files = render(self.request, self.config)

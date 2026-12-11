@@ -1,5 +1,10 @@
 # Deploy windows-function-app
 
+Optional `monitoring.application_insights` creates or explicitly reuses an
+app-owned component linked to the approved central LAW. It defaults off and
+never adopts spoke resources. See [ownership, secure defaults, approved overrides
+and live gates](../../application-observability.md).
+
 Creates a private Windows .NET isolated Function App on dedicated Premium v3 hosting, with explicit host storage, identity, private endpoint and diagnostics ownership.
 
 1. Create/select the approved HCP workspace or configure the approved remote backend before applying. Use an environment-specific federated identity; do not embed credentials in files.

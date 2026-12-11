@@ -14,9 +14,14 @@ locals {
     health_check_eviction_time_in_min = var.runtime.health_check_eviction_time_in_min
     vnet_route_all_enabled            = var.runtime.route_all_enabled
   }
-  settings = merge(var.application_settings, {
+  telemetry_settings = var.monitoring.application_insights.enabled ? merge({
+    APPLICATIONINSIGHTS_CONNECTION_STRING = module.application_observability[0].connection_string
+    }, module.application_observability[0].authentication_string == null ? {} : {
+    APPLICATIONINSIGHTS_AUTHENTICATION_STRING = module.application_observability[0].authentication_string
+    }) : var.monitoring.application_insights_connection_string == null ? {} : {
     APPLICATIONINSIGHTS_CONNECTION_STRING = var.monitoring.application_insights_connection_string
-  })
+  }
+  settings = merge(var.application_settings, local.telemetry_settings)
 }
 data "azurerm_service_plan" "existing" {
   count               = var.plan.mode == "existing" ? 1 : 0

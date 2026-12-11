@@ -1,5 +1,10 @@
 # Deploy resource-services
 
+Optional `monitoring.application_insights` creates or explicitly reuses an
+app-owned component linked to the approved central LAW. It defaults off and
+never adopts spoke resources. See [ownership, secure defaults, approved overrides
+and live gates](../../application-observability.md).
+
 Creates application-owned identities, private storage and vaults, or reads existing owner-managed services. Reused dependencies are never redeclared as resources.
 
 1. Create/select the approved HCP workspace or configure the approved remote backend before applying. Use an environment-specific federated identity; do not embed credentials in files.

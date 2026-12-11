@@ -1,4 +1,36 @@
 mock_provider "azapi" {}
+run "one_application_owned_telemetry_component" {
+  command = plan
+  variables {
+    tags = {
+      application         = "Orders"
+      owner               = "orders-team"
+      source_repo         = "ado://Compeer/orders-app-infrastructure"
+      created_on          = "2026-12-10"
+      criticality_tier    = "tier-2"
+      data_classification = "internal"
+      lifecycle_state     = "active"
+      cost_center         = "1000"
+      gl_category         = "cloud-infrastructure"
+      dr_tier             = "silver"
+    }
+    monitoring = {
+      log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central"
+      owner                      = "policy"
+      application_insights = {
+        enabled                     = true
+        naming                      = { appcode = "orders", domain = "internal-apps", environment = "dev" }
+        private_link_ready          = true
+        entra_instrumentation_ready = true
+      }
+    }
+    admin_password = "Unit-Test-Only-NotASecret-123!"
+  }
+  assert {
+    condition     = output.application_insights.managed_here && output.application_insights.owner == var.owner && module.services.application_insights == null
+    error_message = "Only the application layer should own telemetry; dependency composition must not create a duplicate component."
+  }
+}
 mock_provider "azurerm" {
   mock_data "azurerm_app_configuration" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.AppConfiguration/configurationStores/shared", endpoint = "https://shared.azconfig.io" }

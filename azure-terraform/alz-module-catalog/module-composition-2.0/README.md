@@ -32,6 +32,11 @@ See [repository layouts, trade-offs and deployment sequence](repository-layouts/
 
 Use the [application dependency switches and ownership guide](application-dependencies.md). Function, Web and VMSS stack roots can create or reuse app-specific resources in the same state using enabled/mode switches and direct dependency wiring.
 
+Use [application-owned observability](application-observability.md) for optional
+workspace-based Application Insights and app alerts. New app components belong
+in the existing app infrastructure state; the central LAW and enterprise routing
+stay platform-owned. Existing spoke-owned components are not migrated.
+
 - Spoke/foundation state: its resource groups, VNets, subnets, routes, NSGs and blueprint-provided vaults, identities, optional storage and endpoints. Shared DNS zones/links stay with their designated platform owner.
 - Application infrastructure state: dedicated application identity, vault/storage where needed, application host, application-specific endpoint, approved RBAC and diagnostics where not policy-owned.
 - Existing spoke-owned vault/storage/identity: consume it using explicit reuse mode. Do not redeclare or silently recreate it.
@@ -45,7 +50,7 @@ Dedicated application identities reduce cross-application permissions. Dedicated
 
 Foundation deployment precedes application infrastructure on initial onboarding; application releases do not require a foundation apply unless its inputs actually change. Stack roots compose application dependencies with application hosts, not shared networking. Maintain separate production and nonproduction states and deployment identities.
 
-1. Confirm existing resource groups, network/DNS contracts, central LAW/App Insights or DCR, identities, and deployment permissions.
+1. Confirm existing resource groups, network/DNS contracts, approved central LAW or DCR, telemetry create/reuse ownership, identities, and deployment permissions.
 2. Select an implementation root and configure its approved remote state/HCP workspace and federated identity. Examples deliberately contain no organization/backend secrets.
 3. Replace dummy example values with client details. Provision application dependencies with resource-services if not already owned elsewhere; feed its non-secret outputs into the consumer root through approved output sharing or same-root module references.
 4. Run `terraform init`, `terraform validate`, `terraform plan -var-file=terraform.tfvars.example`. Inspect replacements and permissions before an approved apply. Never apply dummy values.

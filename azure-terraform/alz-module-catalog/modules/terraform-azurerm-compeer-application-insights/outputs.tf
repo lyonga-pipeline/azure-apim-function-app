@@ -38,6 +38,7 @@ output "security_configuration" {
   value = {
     workspace_id                         = azurerm_application_insights.application_insights.workspace_id
     sampling_percentage                  = azurerm_application_insights.application_insights.sampling_percentage
+    daily_data_cap_in_gb                  = azurerm_application_insights.application_insights.daily_data_cap_in_gb
     local_authentication_disabled        = !azurerm_application_insights.application_insights.local_authentication_enabled
     ip_masking_enabled                   = azurerm_application_insights.application_insights.ip_masking_enabled
     daily_data_cap_notifications_enabled = azurerm_application_insights.application_insights.daily_data_cap_notifications_enabled

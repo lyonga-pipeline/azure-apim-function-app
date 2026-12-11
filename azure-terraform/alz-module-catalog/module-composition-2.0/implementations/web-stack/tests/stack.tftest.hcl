@@ -1,4 +1,48 @@
 mock_provider "azapi" {}
+run "one_application_owned_telemetry_component" {
+  command = plan
+  variables {
+    tags = {
+      application         = "Orders"
+      owner               = "orders-team"
+      source_repo         = "ado://Compeer/orders-app-infrastructure"
+      created_on          = "2026-12-10"
+      criticality_tier    = "tier-2"
+      data_classification = "internal"
+      lifecycle_state     = "active"
+      cost_center         = "1000"
+      gl_category         = "cloud-infrastructure"
+      dr_tier             = "silver"
+    }
+    monitoring = {
+      log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/central"
+      diagnostics_owner          = "terraform"
+      application_insights = {
+        enabled                     = true
+        naming                      = { appcode = "orders", domain = "internal-apps", environment = "dev" }
+        private_link_ready          = true
+        entra_instrumentation_ready = true
+      }
+    }
+    application = {
+      name                  = "example-web"
+      identity_key          = "app"
+      os_type               = "Linux"
+      plan                  = { mode = "create", name = "example-web-plan", worker_count = 2 }
+      integration_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/integration"
+      private_endpoint = {
+        name                = "web-pe"
+        subnet_id           = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints"
+        private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.azurewebsites.net"
+      }
+      runtime = { stack = "dotnet", dotnet_version = "10.0", health_check_path = "/health" }
+    }
+  }
+  assert {
+    condition     = output.application_insights.managed_here && output.application_insights.owner == var.owner && module.services.application_insights == null
+    error_message = "Only the application layer should own telemetry; dependency composition must not create a duplicate component."
+  }
+}
 mock_provider "azurerm" {
   mock_data "azurerm_app_configuration" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.AppConfiguration/configurationStores/shared", endpoint = "https://shared.azconfig.io" }

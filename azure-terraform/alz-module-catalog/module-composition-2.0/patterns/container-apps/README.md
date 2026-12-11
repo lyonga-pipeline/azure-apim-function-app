@@ -1,5 +1,10 @@
 # Private Container Apps
 
+Optional `monitoring.application_insights` creates or explicitly reuses an
+app-owned component linked to the approved central LAW. It defaults off and
+never adopts spoke resources. See [ownership, secure defaults, approved overrides
+and live gates](../../application-observability.md).
+
 Creates or reuses an internal environment and deploys a map of applications. Created environments use a delegated VNet subnet, zone redundancy, a Consumption workload profile and central LAW native logs. Applications use user-assigned identity, private-registry image digests, HTTPS-only ingress, startup/readiness/liveness probes, HTTP scaling and at least two minimum replicas.
 
 The app must implement health_path for readiness, liveness_path (default /health/live) and startup_path (default /health/startup). Override paths to match the actual app. Liveness must not fail just because an external database is unavailable; use readiness to remove an unready replica from service without a restart cascade. Review the startup budget against measured warm-up time.

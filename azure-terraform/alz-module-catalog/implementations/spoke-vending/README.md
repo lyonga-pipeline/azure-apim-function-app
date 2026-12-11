@@ -287,6 +287,38 @@ these remain with IAM/connectivity owners. Do not default to Owner. Selected
 workspaces explicitly disable auto-apply/destroy plans/broad state sharing; queue
 the first run only after permissions, policies, DNS, routing and agents are ready.
 
+## Application Telemetry Releases
+
+The optional app infrastructure repository can deploy app-owned Application
+Insights through the seven supported 2.0 application patterns. It uses the same
+selected app workspace and state, not a fifth workspace or a shared networking
+identity. See [configuration and live gates](../../module-composition-2.0/application-observability.md).
+
+Publish and verify a new immutable release first. For its protected pattern
+profile, map the actual approved version in `contract_revisions` to
+`"application-insights-v1"`. Leave the example mapping empty until that real
+release exists. Unmapped versions use frozen `variables.tf.snapshot`; mapped
+versions use `variables.application-insights-v1.tf.snapshot`. Do not relabel an
+old release or overwrite the base snapshot: previously approved bundles and
+independent app roots must stay reproducible.
+
+Request inputs may opt into `monitoring.application_insights.enabled` and tune
+sampling, daily cap, publisher IDs and optional alerts. Generation binds LAW,
+naming and mandatory tags to protected platform/request metadata. A supplied LAW
+or naming value cannot select another destination. An
+`approved_security_exception` must exactly match
+`application_insights_security_exception` in the protected environment,
+subscription and application credential allowlist; pattern-wide exceptions do
+not authorize a caller. Requests cannot self-approve public
+access or local authentication. Protect that configuration with security/platform
+review and independent policy/RBAC. No exceptions are configured by default.
+
+For new requests, do not enable both spoke and app creation of Application
+Insights. Existing spoke telemetry requires explicit app `mode = "existing"`
+with owner/security evidence; no ownership transfer occurs. Registry preflight
+and the foundation/IAM approval gates still apply. Local source substitutions are
+test-only, never a production fallback.
+
 ## Retry and Verification
 
 Initial seeding uses an optimistic atomic commit to the exact Terraform-owned

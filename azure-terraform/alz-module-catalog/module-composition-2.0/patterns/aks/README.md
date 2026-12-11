@@ -1,5 +1,10 @@
 # Private AKS
 
+Optional `monitoring.application_insights` creates or explicitly reuses an
+app-owned component linked to the approved central LAW. It defaults off and
+never adopts spoke resources. See [ownership, secure defaults, approved overrides
+and live gates](../../application-observability.md).
+
 Composes a Standard private AKS cluster, dedicated system pool and separately managed Linux application pools. Azure RBAC, Entra groups, workload identity, Cilium overlay networking, UDR egress, managed-identity Container Insights and central control-plane diagnostics are configured. Node counts are Terraform-owned, not autoscaler-owned. Kubernetes version is an explicit patch pin; approved PRs advance it.
 
 ## Required platform contract

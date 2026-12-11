@@ -73,10 +73,40 @@ variable "private_endpoint" {
 variable "monitoring" {
   description = "Reuse central LAW and application-specific Application Insights. Exactly one diagnostics writer."
   type = object({
-    application_insights_connection_string = string
+    application_insights = optional(object({
+      enabled                          = optional(bool, false)
+      mode                             = optional(string, "create")
+      naming                           = optional(object({ appcode = string, domain = string, environment = string }))
+      existing                         = optional(object({ id = string, owner = string, security_verified = bool, evidence_reference = string }))
+      sampling_percentage              = optional(number, 100)
+      daily_data_cap_gb                = optional(number, 5)
+      private_link_ready               = optional(bool, false)
+      entra_instrumentation_ready      = optional(bool, false)
+      local_authentication_enabled     = optional(bool, false)
+      internet_ingestion_enabled       = optional(bool, false)
+      internet_query_enabled           = optional(bool, false)
+      approved_security_exception      = optional(object({ reference = string, allow_local_authentication = optional(bool, false), allow_public_ingestion = optional(bool, false), allow_public_query = optional(bool, false) }))
+      publisher_principal_ids          = optional(map(string), {})
+      telemetry_identity_keys          = optional(set(string), [])
+      manage_telemetry_access          = optional(bool, true)
+      manage_existing_telemetry_access = optional(bool, false)
+      alerts = optional(object({
+        enabled          = optional(bool, false)
+        threshold        = optional(number, 10)
+        severity         = optional(number, 2)
+        frequency        = optional(string, "PT5M")
+        window_size      = optional(string, "PT5M")
+        action_group_ids = optional(set(string), [])
+      }), {})
+    }), {})
+    application_insights_connection_string = optional(string)
     log_analytics_workspace_id             = string
     diagnostics_owner                      = string
   })
+  validation {
+    condition     = !(var.monitoring.application_insights.enabled && var.monitoring.application_insights_connection_string != null)
+    error_message = "Choose app-owned telemetry or a legacy connection string, not both."
+  }
   validation {
     condition     = contains(["terraform", "policy"], var.monitoring.diagnostics_owner)
     error_message = "diagnostics_owner must be terraform or policy."
@@ -100,7 +130,7 @@ variable "application_settings" {
     condition = alltrue([for key in keys(var.application_settings) :
       !startswith(lower(key), "azurewebjobsstorage") &&
       !startswith(lower(key), "website_") &&
-      !contains(["functions_worker_runtime", "functions_extension_version", "applicationinsights_connection_string"], lower(key))
+      !contains(["functions_worker_runtime", "functions_extension_version", "applicationinsights_connection_string", "applicationinsights_authentication_string", "appinsights_instrumentationkey"], lower(key))
     ])
     error_message = "Host/runtime/deployment settings are reserved; use typed inputs instead."
   }

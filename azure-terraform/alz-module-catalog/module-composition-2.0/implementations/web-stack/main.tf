@@ -10,7 +10,7 @@ module "services" {
   key_vaults           = var.key_vaults
   configuration_stores = var.configuration_stores
   access_bindings      = var.access_bindings
-  monitoring           = var.monitoring
+  monitoring           = merge(var.monitoring, { application_insights = { enabled = false } })
 }
 module "application" {
   source                = "../../patterns/web-app"

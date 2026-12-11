@@ -38,20 +38,35 @@ def run(root, *arguments):
 def main():
     validations = 0
     with tempfile.TemporaryDirectory(prefix="compeer-app-roots-") as folder:
-        for pattern in PATTERNS:
+        cases = [(pattern, "base") for pattern in PATTERNS]
+        cases.append(("resource-services", "application-insights-v1"))
+        for pattern, revision in cases:
             environments = (
                 ("dev", "test", "uat", "prod")
                 if pattern == "resource-services"
                 else ("dev",)
             )
             request, config, _ = app_fixture(environments, pattern=pattern)
+            if revision != "base":
+                config["application_infrastructure"]["patterns"][pattern][
+                    "contract_revisions"
+                ] = {"2.0.0": revision}
+                for env in environments:
+                    request["application_infrastructure"]["environments"][env][
+                        "inputs"
+                    ]["monitoring"]["application_insights"] = {
+                        "enabled": True,
+                        "private_link_ready": True,
+                        "entra_instrumentation_ready": True,
+                        "telemetry_identity_keys": ["application"],
+                    }
             if pattern != "resource-services":
                 request["application_infrastructure"]["environments"]["dev"][
                     "inputs"
                 ] = {}
             files = render(request, config)
             for env in environments:
-                root = Path(folder).resolve() / pattern / env
+                root = Path(folder).resolve() / revision / pattern / env
                 prefix = PREFIX + f"environments/{env}/"
                 for path, content in files.items():
                     if not path.startswith(prefix) or path.endswith("backend.tf.json"):
@@ -82,7 +97,7 @@ def main():
                 auth = {
                     "default": {
                         "client_id_file_path": "mock-client-file",
-                        "oidc_token_file_path": "mock-token-file",
+                        "oidc_token_file_path": "mock",
                     },
                     "aliases": {},
                 }
@@ -97,20 +112,29 @@ def main():
                     {"foundation_ready": False},
                     expected=["terraform_data.foundation_guard"],
                 )
+                approved_checks = [
+                    "output.deployment_context.environment == " + json.dumps(env),
+                    "length(module.application.identities) == 1",
+                    "var.owner == "
+                    + json.dumps(
+                        names(request, config)["application_infrastructure"][
+                            "workspaces"
+                        ][env]
+                    ),
+                ]
+                if revision != "base":
+                    approved_checks.extend(
+                        [
+                            "module.application.application_insights.managed_here",
+                            "module.application.application_insights.owner == var.owner",
+                            "module.application.application_insights.workspace_id == var.monitoring.log_analytics_workspace_id",
+                        ]
+                    )
                 tests += run_case(
                     "approved_matching_environment",
                     None,
                     ready,
-                    [
-                        "output.deployment_context.environment == " + json.dumps(env),
-                        "length(module.application.identities) == 1",
-                        "var.owner == "
-                        + json.dumps(
-                            names(request, config)["application_infrastructure"][
-                                "workspaces"
-                            ][env]
-                        ),
-                    ],
+                    approved_checks,
                 )
                 for label, changes in {
                     "reject_other_foundation_workspace": {
@@ -141,9 +165,11 @@ def main():
                 (root / "tests").mkdir()
                 (root / "tests/app.tftest.hcl").write_text(tests)
                 run(root, "test")
-                print(f"{env}: six guarded app-root plans passed", flush=True)
+                print(
+                    f"{revision}/{env}: six guarded app-root plans passed", flush=True
+                )
     print(
-        f"{validations} generated consumer validations across all 11 patterns and 24 app-root mock plans passed; no live deployment or registry fallback."
+        f"{validations} generated consumer validations across all 11 patterns and 48 app-root mock plans passed, including the telemetry revision; no live deployment or registry fallback."
     )
 
 

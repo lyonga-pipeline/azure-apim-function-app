@@ -1,5 +1,10 @@
 # windows-function-app
 
+Optional `monitoring.application_insights` creates or explicitly reuses an
+app-owned component linked to the approved central LAW. It defaults off and
+never adopts spoke resources. See [ownership, secure defaults, approved overrides
+and live gates](../../application-observability.md).
+
 Creates a private Windows .NET isolated Function App on dedicated Premium v3 hosting, with explicit host storage, identity, private endpoint and diagnostics ownership.
 
 Use the typed inputs in `variables.tf`. For a ready-to-plan root see [implementation](../../implementations/windows-function-app/README.md). Provider defaults are not security policy overrides; public ingress and legacy publishing are not exposed as ordinary options.
