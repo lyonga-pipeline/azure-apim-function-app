@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "reviewed_on": "2026-12-11",
+  "code_baseline": "7211576d9e4187e1bee7eea5a0b3ab9b43264ff5",
+  "scope": "Visual explanation of configured module interfaces and proposed operating boundaries; not live recovery or owner acceptance proof.",
+  "document_changed": true,
+  "document_edit_scope": "Opening sentence proofread; supplied formatting and technical content preserved.",
+  "source_files": [
+    {
+      "path": "Compeer-Module-2.0-Resiliency-Design-refined.docx",
+      "sha256": "71bf768e394f08fe4e6ca74a42ed086b8f659d343c15635c46d78687e9e2fe5c"
+    },
+    {
+      "path": "composition-and-lifecycle.md",
+      "sha256": "342c5062860420f2fc5fba9a3501409745e5a1d8619537eb24570c17348d0e87"
+    },
+    {
+      "path": "ownership-and-composition.md",
+      "sha256": "b9ec7b218d93bf3c1491302cf30741eb617ebcd7ba09c689481946ccdbbc1520"
+    },
+    {
+      "path": "resiliency/catalog.json",
+      "sha256": "ccc619fa392f02f40b06d262c988deda2c4174a732c8c4172ac28c2999fa04ee"
+    },
+    {
+      "path": "implementations/function-stack/main.tf",
+      "sha256": "13c8d296ab898f5cef95e1334719fb7309a1930a6865ca28e64f04068bd0782e"
+    },
+    {
+      "path": "implementations/function-stack/composition.tf",
+      "sha256": "d47c7634520ebffc89a589e4ebe45233372bb00d303bc69b9b677a2154866294"
+    },
+    {
+      "path": "patterns/resource-services/main.tf",
+      "sha256": "9646e654d23903c9e0284678c0fbcf6e86044c85ebda03a64b219f2a4540a43f"
+    },
+    {
+      "path": "patterns/resource-services/variables.tf",
+      "sha256": "5b519ad3e18712755cceafe50660ebcdb2e59d1bd6761902c30dcc736c50b005"
+    },
+    {
+      "path": "patterns/resource-services/outputs.tf",
+      "sha256": "e9253ea2db84a7536dc6f506661c3558c285707012255d31e0489d5f81812648"
+    },
+    {
+      "path": "patterns/windows-function-app/main.tf",
+      "sha256": "e1576cf61e29a5011141588110b0718ad0fda81662098961e3e9b9b1579f975e"
+    },
+    {
+      "path": "modules/application-observability/main.tf",
+      "sha256": "ccbf6b74130ce17c5ab74ae089efbc52df9ddb4e00a5dcd7d515bd71c48d5612"
+    },
+    {
+      "path": "modules/private-storage-account/main.tf",
+      "sha256": "bc239fb8cc8b5b82a4575fff7dfc091526d2cd597f599cd45196003d519fa591"
+    },
+    {
+      "path": "patterns/cosmos-db/main.tf",
+      "sha256": "853733787861e20b9231c1ef2dcf31a6d8f994d198a993fcd7791871c22ff310"
+    },
+    {
+      "path": "patterns/cosmos-db/variables.tf",
+      "sha256": "2dc5323cb5ccddb91073bb9bbc18d5f1118098e8360bff8a3745734ce28852ed"
+    },
+    {
+      "path": "patterns/azure-sql/main.tf",
+      "sha256": "c0a6ca0d90a8a1509758ad4a4e649afce3784438d78fa1146879f7fd0fe2d819"
+    },
+    {
+      "path": "patterns/azure-sql/variables.tf",
+      "sha256": "ffadaf0b538c1294fa3472e688a6feae63d350eed8943c60f600972235f3cd2b"
+    },
+    {
+      "path": "patterns/postgresql/main.tf",
+      "sha256": "f1f17d2b193e8675e253fc480f3d408745794f627148c77aefb8be60b43712dc"
+    },
+    {
+      "path": "patterns/postgresql/variables.tf",
+      "sha256": "d365b7d54c13176853f4f05f78abc99981239b7efe767a216bfc553cc6695252"
+    },
+    {
+      "path": "patterns/service-bus/main.tf",
+      "sha256": "41a318b992c0e0ab4a9e42d32865ed094bf2cb7ccf68209a70d329c7f233ab35"
+    },
+    {
+      "path": "patterns/service-bus/variables.tf",
+      "sha256": "11cf152fa93c02275d680a5a86a3502b83fb240174bdaee4fab4c86c4082e541"
+    }
+  ],
+  "diagrams": [
+    {
+      "number": "01",
+      "title": "Enterprise ownership and dependency map",
+      "word_sections": "1.0, 2.0, 5.0, 7.0",
+      "png": "Resiliency-01-enterprise-overview.png",
+      "svg": "visual-sources/Resiliency-01-enterprise-overview.svg",
+      "elements": 56
+    },
+    {
+      "number": "02",
+      "title": "Compose small modules; preserve clear lifecycles",
+      "word_sections": "2.0-3.0",
+      "png": "Resiliency-02-composition-lifecycle.png",
+      "svg": "visual-sources/Resiliency-02-composition-lifecycle.svg",
+      "elements": 80
+    },
+    {
+      "number": "03",
+      "title": "Replication topology determines the recovery point",
+      "word_sections": "4.1 R01-R03, 5.2",
+      "png": "Resiliency-03-replication-rpo.png",
+      "svg": "visual-sources/Resiliency-03-replication-rpo.svg",
+      "elements": 60
+    },
+    {
+      "number": "04",
+      "title": "Recover the business transaction, then fail back safely",
+      "word_sections": "4.1 T01-T04, 5.4, 6.0",
+      "png": "Resiliency-04-outage-recovery-rto.png",
+      "svg": "visual-sources/Resiliency-04-outage-recovery-rto.svg",
+      "elements": 59
+    },
+    {
+      "number": "05",
+      "title": "Clean-data recovery and message continuity are different paths",
+      "word_sections": "4.2 P01-P03, 5.2-5.3, 6.0",
+      "png": "Resiliency-05-data-message-protection.png",
+      "svg": "visual-sources/Resiliency-05-data-message-protection.svg",
+      "elements": 72
+    },
+    {
+      "number": "06",
+      "title": "Choose the recovery design, then price and qualify it",
+      "word_sections": "4.2 F01-F03, 5.0, 7.0-7.1",
+      "png": "Resiliency-06-resiliency-cost-acceptance.png",
+      "svg": "visual-sources/Resiliency-06-resiliency-cost-acceptance.svg",
+      "elements": 66
+    }
+  ],
+  "external_sources": [
+    {
+      "title": "HashiCorp module composition",
+      "url": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+    },
+    {
+      "title": "Microsoft private endpoint subnet network policies",
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy"
+    },
+    {
+      "title": "Microsoft Storage redundancy",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    },
+    {
+      "title": "Microsoft Service Bus Geo-Replication",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication"
+    },
+    {
+      "title": "Microsoft immutable vault",
+      "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept"
+    },
+    {
+      "title": "Microsoft Resource Guard and multi-user authorization",
+      "url": "https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept"
+    }
+  ]
+}

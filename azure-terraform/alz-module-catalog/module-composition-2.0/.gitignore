@@ -5,3 +5,16 @@
 crash.log
 terraform.tfvars
 *.auto.tfvars
+.DS_Store
+__MACOSX/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.checkov_modules/
+.cache/
+.venv/
+node_modules/
+*.inspect.ndjson
+~$*
