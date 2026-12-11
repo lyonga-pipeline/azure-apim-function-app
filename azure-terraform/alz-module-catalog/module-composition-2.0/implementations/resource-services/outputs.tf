@@ -6,6 +6,11 @@ output "storage_accounts" {
   value = module.workload.storage_accounts
 }
 
+output "storage_data_protection" {
+  description = "Configured protection for newly managed storage accounts, not recovery certification."
+  value       = module.workload.storage_data_protection
+}
+
 output "key_vaults" {
   value = module.workload.key_vaults
 }

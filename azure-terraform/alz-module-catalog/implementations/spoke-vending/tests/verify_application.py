@@ -40,6 +40,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="compeer-app-roots-") as folder:
         cases = [(pattern, "base") for pattern in PATTERNS]
         cases.append(("resource-services", "application-insights-v1"))
+        cases.append(("resource-services", "resiliency-v1"))
         for pattern, revision in cases:
             environments = (
                 ("dev", "test", "uat", "prod")
@@ -60,6 +61,24 @@ def main():
                         "entra_instrumentation_ready": True,
                         "telemetry_identity_keys": ["application"],
                     }
+                    if revision == "resiliency-v1":
+                        subscription = request["environments"][env]["subscription_id"]
+                        request["application_infrastructure"]["environments"][env][
+                            "inputs"
+                        ]["storage_accounts"] = {
+                            "data": {
+                                "mode": "create",
+                                "name": f"example{env}pitr",
+                                "blob_point_in_time_restore_days": 7,
+                                "private_endpoints": {
+                                    "blob": {
+                                        "name": "data-blob-pe",
+                                        "subnet_id": f"/subscriptions/{subscription}/resourceGroups/demo-{env}/providers/Microsoft.Network/virtualNetworks/spoke/subnets/endpoints",
+                                        "private_dns_zone_id": f"/subscriptions/{subscription}/resourceGroups/management/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net",
+                                    }
+                                },
+                            }
+                        }
             if pattern != "resource-services":
                 request["application_infrastructure"]["environments"]["dev"][
                     "inputs"
@@ -106,7 +125,17 @@ def main():
                     "foundation_contract": foundation,
                     "tfc_azure_dynamic_credentials": auth,
                 }
-                tests = MOCKS + run_case(
+                mocks = MOCKS
+                if revision == "resiliency-v1":
+                    mocks = mocks.replace(
+                        'mock_provider "azurerm" {}',
+                        'mock_provider "azurerm" {\n mock_data "azurerm_resource_group" {\n defaults = { id = '
+                        + json.dumps(
+                            f"/subscriptions/{subscription}/resourceGroups/demo-{env}"
+                        )
+                        + " }\n }\n}",
+                    )
+                tests = mocks + run_case(
                     "blocked_until_foundation_and_iam_review",
                     None,
                     {"foundation_ready": False},
@@ -129,6 +158,10 @@ def main():
                             "module.application.application_insights.owner == var.owner",
                             "module.application.application_insights.workspace_id == var.monitoring.log_analytics_workspace_id",
                         ]
+                    )
+                if revision == "resiliency-v1":
+                    approved_checks.append(
+                        'module.application.storage_data_protection["data"].blob_point_in_time_restore_days == 7'
                     )
                 tests += run_case(
                     "approved_matching_environment",
@@ -169,7 +202,7 @@ def main():
                     f"{revision}/{env}: six guarded app-root plans passed", flush=True
                 )
     print(
-        f"{validations} generated consumer validations across all 11 patterns and 48 app-root mock plans passed, including the telemetry revision; no live deployment or registry fallback."
+        f"{validations} generated consumer validations across all 11 patterns and 72 app-root mock plans passed, including telemetry and resiliency revisions; no live deployment or registry fallback."
     )
 
 

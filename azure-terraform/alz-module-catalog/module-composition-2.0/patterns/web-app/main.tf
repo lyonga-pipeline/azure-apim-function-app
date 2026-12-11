@@ -31,6 +31,14 @@ data "azurerm_service_plan" "existing" {
 resource "terraform_data" "contract" {
   lifecycle {
     precondition {
+      condition     = !var.plan.zone_balancing_enabled || var.plan.worker_count >= 2
+      error_message = "Zone-redundant Web App hosting needs at least two plan workers; confirm regional/SKU availability with the plan owner."
+    }
+    precondition {
+      condition     = startswith(var.runtime.health_check_path, "/") && var.runtime.health_check_eviction_time_in_min >= 2 && var.runtime.health_check_eviction_time_in_min <= 10 && floor(var.runtime.health_check_eviction_time_in_min) == var.runtime.health_check_eviction_time_in_min
+      error_message = "Use an application health path and an integral health-check eviction setting from 2 to 10 minutes; this is not an end-to-end RTO."
+    }
+    precondition {
       condition     = var.os_type == "Linux" || var.runtime.stack != "python"
       error_message = "The Python profile requires Linux."
     }

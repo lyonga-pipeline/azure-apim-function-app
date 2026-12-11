@@ -42,16 +42,17 @@ variable "identities" {
 }
 variable "storage_accounts" {
   type = map(object({
-    enabled                      = optional(bool, true)
-    tags                         = optional(map(string), {})
-    manage_access                = optional(bool, false)
-    mode                         = string
-    name                         = string
-    existing_resource_group_name = optional(string)
-    existing_owner               = optional(string)
-    replication_type             = optional(string, "ZRS")
-    containers                   = optional(set(string), [])
-    retention_days               = optional(number, 30)
+    enabled                         = optional(bool, true)
+    tags                            = optional(map(string), {})
+    manage_access                   = optional(bool, false)
+    mode                            = string
+    name                            = string
+    existing_resource_group_name    = optional(string)
+    existing_owner                  = optional(string)
+    replication_type                = optional(string, "ZRS")
+    blob_point_in_time_restore_days = optional(number)
+    containers                      = optional(set(string), [])
+    retention_days                  = optional(number, 30)
     private_endpoints = optional(map(object({
       name                = string
       subnet_id           = string
@@ -67,6 +68,16 @@ variable "storage_accounts" {
       alltrue([for service in keys(v.private_endpoints) : contains(["blob", "queue", "table", "file"], service)]))
     ])
     error_message = "Created storage requires private endpoints (blob/queue/table/file). Existing storage requires its owner/RG and no managed endpoints here."
+  }
+  validation {
+    condition = alltrue([for account in values(var.storage_accounts) :
+      !account.enabled || (account.blob_point_in_time_restore_days == null ? true :
+        account.mode == "create" && contains(keys(account.private_endpoints), "blob") &&
+        account.blob_point_in_time_restore_days >= 1 && account.blob_point_in_time_restore_days <= 364 &&
+        floor(account.blob_point_in_time_restore_days) == account.blob_point_in_time_restore_days &&
+      account.blob_point_in_time_restore_days < account.retention_days)
+    ])
+    error_message = "Blob PITR is opt-in for newly owned accounts with a blob endpoint, an integral 1-364 day window shorter than soft-delete retention. Reuse cannot change another owner's protection."
   }
 }
 variable "key_vaults" {

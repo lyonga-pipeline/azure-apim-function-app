@@ -30,14 +30,15 @@ module "identity" {
   tags                = merge(var.tags, each.value.tags, { TerraformOwner = var.owner })
 }
 module "storage" {
-  source                   = "../../modules/private-storage-account"
-  for_each                 = { for k, v in var.storage_accounts : k => v if v.enabled && v.mode == "create" }
-  name                     = each.value.name
-  location                 = var.location
-  resource_group_name      = var.resource_group_name
-  account_replication_type = each.value.replication_type
-  retention_days           = each.value.retention_days
-  tags                     = merge(var.tags, each.value.tags, { TerraformOwner = var.owner })
+  source                          = "../../modules/private-storage-account"
+  for_each                        = { for k, v in var.storage_accounts : k => v if v.enabled && v.mode == "create" }
+  name                            = each.value.name
+  location                        = var.location
+  resource_group_name             = var.resource_group_name
+  account_replication_type        = each.value.replication_type
+  retention_days                  = each.value.retention_days
+  blob_point_in_time_restore_days = each.value.blob_point_in_time_restore_days
+  tags                            = merge(var.tags, each.value.tags, { TerraformOwner = var.owner })
 }
 module "vault" {
   source                        = "../../../modules/terraform-azurerm-compeer-key-vault"

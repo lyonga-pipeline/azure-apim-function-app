@@ -1,0 +1,148 @@
+variable "location" {
+  type = string
+}
+variable "resource_group_name" {
+  description = "Existing workload resource group, owned outside this pattern."
+  type        = string
+}
+variable "tenant_id" {
+  type = string
+}
+variable "owner" {
+  description = "Workspace that owns resources created by this pattern."
+  type        = string
+  validation {
+    condition     = trimspace(var.owner) != ""
+    error_message = "An owning workspace is required."
+  }
+}
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
+variable "identities" {
+  description = "Explicit create or existing mode. Reuse is a read-only Azure lookup."
+  type = map(object({
+    enabled                      = optional(bool, true)
+    tags                         = optional(map(string), {})
+    mode                         = string
+    name                         = string
+    existing_resource_group_name = optional(string)
+    existing_owner               = optional(string)
+  }))
+  default = {}
+  validation {
+    condition = alltrue([for v in values(var.identities) :
+      !v.enabled || (contains(["create", "existing"], v.mode) &&
+        (v.mode == "create" ? v.existing_resource_group_name == null && v.existing_owner == null :
+      try(trimspace(v.existing_resource_group_name) != "" && trimspace(v.existing_owner) != "", false)))
+    ])
+    error_message = "Select create, or existing with its resource group and owner; do not mix ownership modes."
+  }
+}
+variable "storage_accounts" {
+  type = map(object({
+    enabled                         = optional(bool, true)
+    tags                            = optional(map(string), {})
+    manage_access                   = optional(bool, false)
+    mode                            = string
+    name                            = string
+    existing_resource_group_name    = optional(string)
+    existing_owner                  = optional(string)
+    replication_type                = optional(string, "ZRS")
+    blob_point_in_time_restore_days = optional(number)
+    containers                      = optional(set(string), [])
+    retention_days                  = optional(number, 30)
+    private_endpoints = optional(map(object({
+      name                = string
+      subnet_id           = string
+      private_dns_zone_id = string
+    })), {})
+  }))
+  default = {}
+  validation {
+    condition = alltrue([for v in values(var.storage_accounts) :
+      !v.enabled || (contains(["create", "existing"], v.mode) &&
+        (v.mode == "create" ? v.existing_resource_group_name == null && v.existing_owner == null && length(v.private_endpoints) > 0 :
+        try(trimspace(v.existing_resource_group_name) != "" && trimspace(v.existing_owner) != "" && length(v.private_endpoints) == 0 && length(v.containers) == 0, false)) &&
+      alltrue([for service in keys(v.private_endpoints) : contains(["blob", "queue", "table", "file"], service)]))
+    ])
+    error_message = "Created storage requires private endpoints (blob/queue/table/file). Existing storage requires its owner/RG and no managed endpoints here."
+  }
+  validation {
+    condition = alltrue([for account in values(var.storage_accounts) :
+      !account.enabled || (account.blob_point_in_time_restore_days == null ? true :
+        account.mode == "create" && contains(keys(account.private_endpoints), "blob") &&
+        account.blob_point_in_time_restore_days >= 1 && account.blob_point_in_time_restore_days <= 364 &&
+        floor(account.blob_point_in_time_restore_days) == account.blob_point_in_time_restore_days &&
+      account.blob_point_in_time_restore_days < account.retention_days)
+    ])
+    error_message = "Blob PITR is opt-in for newly owned accounts with a blob endpoint, an integral 1-364 day window shorter than soft-delete retention. Reuse cannot change another owner's protection."
+  }
+}
+variable "key_vaults" {
+  type = map(object({
+    enabled                      = optional(bool, true)
+    tags                         = optional(map(string), {})
+    manage_access                = optional(bool, false)
+    mode                         = string
+    name                         = string
+    existing_resource_group_name = optional(string)
+    existing_owner               = optional(string)
+    sku_name                     = optional(string, "standard")
+    retention_days               = optional(number, 90)
+    private_endpoint = optional(object({
+      name                = string
+      subnet_id           = string
+      private_dns_zone_id = string
+    }))
+  }))
+  default = {}
+  validation {
+    condition = alltrue([for v in values(var.key_vaults) :
+      !v.enabled || (contains(["create", "existing"], v.mode) &&
+        (v.mode == "create" ? v.existing_resource_group_name == null && v.existing_owner == null && v.private_endpoint != null :
+      try(trimspace(v.existing_resource_group_name) != "" && trimspace(v.existing_owner) != "" && v.private_endpoint == null, false)))
+    ])
+    error_message = "Created vault requires an endpoint; existing vault requires its owner/RG and no managed endpoint here."
+  }
+}
+variable "monitoring" {
+  description = "Select the sole diagnostics writer. Terraform attaches created vaults and storage service logs to the existing central LAW."
+  type = object({
+    application_insights = optional(object({
+      enabled                          = optional(bool, false)
+      mode                             = optional(string, "create")
+      naming                           = optional(object({ appcode = string, domain = string, environment = string }))
+      existing                         = optional(object({ id = string, owner = string, security_verified = bool, evidence_reference = string }))
+      sampling_percentage              = optional(number, 100)
+      daily_data_cap_gb                = optional(number, 5)
+      private_link_ready               = optional(bool, false)
+      entra_instrumentation_ready      = optional(bool, false)
+      local_authentication_enabled     = optional(bool, false)
+      internet_ingestion_enabled       = optional(bool, false)
+      internet_query_enabled           = optional(bool, false)
+      approved_security_exception      = optional(object({ reference = string, allow_local_authentication = optional(bool, false), allow_public_ingestion = optional(bool, false), allow_public_query = optional(bool, false) }))
+      publisher_principal_ids          = optional(map(string), {})
+      telemetry_identity_keys          = optional(set(string), [])
+      manage_telemetry_access          = optional(bool, true)
+      manage_existing_telemetry_access = optional(bool, false)
+      alerts = optional(object({
+        enabled          = optional(bool, false)
+        threshold        = optional(number, 10)
+        severity         = optional(number, 2)
+        frequency        = optional(string, "PT5M")
+        window_size      = optional(string, "PT5M")
+        action_group_ids = optional(set(string), [])
+      }), {})
+    }), {})
+  log_analytics_workspace_id = string, diagnostics_owner = string })
+  validation {
+    condition     = alltrue([for key in var.monitoring.application_insights.telemetry_identity_keys : try(var.identities[key].enabled, false)])
+    error_message = "Telemetry publisher identity keys must reference enabled application identities."
+  }
+  validation {
+    condition     = contains(["terraform", "policy"], var.monitoring.diagnostics_owner)
+    error_message = "Select terraform or policy for diagnostics ownership."
+  }
+}

@@ -305,9 +305,14 @@ class ApplicationInfrastructureTests(unittest.TestCase):
         for pattern in PATTERNS:
             folder = ROOT / "contracts/application" / pattern
             modern = folder / "variables.application-insights-v1.tf.snapshot"
+            resilience = folder / "variables.resiliency-v1.tf.snapshot"
             self.assertEqual(
                 (
-                    modern if modern.exists() else folder / "variables.tf.snapshot"
+                    resilience
+                    if resilience.exists()
+                    else modern
+                    if modern.exists()
+                    else folder / "variables.tf.snapshot"
                 ).read_text(),
                 (native / pattern / "variables.tf").read_text(),
             )
@@ -326,6 +331,42 @@ class ApplicationInfrastructureTests(unittest.TestCase):
             "entra_instrumentation_ready": True,
         }
         return monitoring["application_insights"]
+
+    def test_blob_pitr_requires_new_published_contract_revision(self):
+        inputs = self.request["application_infrastructure"]["environments"]["dev"][
+            "inputs"
+        ]
+        inputs["storage_accounts"] = {
+            "data": {
+                "mode": "create",
+                "name": "demostorage",
+                "blob_point_in_time_restore_days": 7,
+            }
+        }
+        with self.assertRaisesRegex(ValueError, "resiliency-capable"):
+            self.check()
+        with self.assertRaisesRegex(ValueError, "silently dropped"):
+            render(self.request, self.config)
+        self.config["application_infrastructure"]["patterns"]["resource-services"][
+            "contract_revisions"
+        ] = {"2.0.0": "resiliency-v1"}
+        self.check()
+        files = render(self.request, self.config)
+        self.assertIn(
+            "blob_point_in_time_restore_days",
+            files[PREFIX + "environments/dev/variables.tf"],
+        )
+
+    def test_resiliency_revision_also_preserves_telemetry_inputs(self):
+        self.telemetry()
+        self.config["application_infrastructure"]["patterns"]["resource-services"][
+            "contract_revisions"
+        ] = {"2.0.0": "resiliency-v1"}
+        self.check()
+        self.assertIn(
+            "entra_instrumentation_ready",
+            render(self.request, self.config)[PREFIX + "environments/dev/variables.tf"],
+        )
 
     def test_telemetry_revision_keeps_existing_bundle_contract_frozen(self):
         files = render(self.request, self.config)

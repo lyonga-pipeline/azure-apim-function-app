@@ -59,6 +59,16 @@ mock_provider "azurerm" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.ServiceBus/namespaces/example/topics/events/subscriptions/app" }
   }
 }
+run "zone_hosting_rejects_single_worker" {
+  command = plan
+  variables { plan = { mode = "create", name = "web-plan", zone_balancing_enabled = true, worker_count = 1 } }
+  expect_failures = [terraform_data.contract]
+}
+run "reject_invalid_health_eviction_window" {
+  command = plan
+  variables { runtime = { health_check_path = "/health", health_check_eviction_time_in_min = 1 } }
+  expect_failures = [terraform_data.contract]
+}
 variables {
   location              = "centralus"
   resource_group_name   = "example"

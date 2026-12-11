@@ -2,6 +2,10 @@ output "identities" {
   value      = local.identity_contracts
   depends_on = [azurerm_role_assignment.application]
 }
+output "storage_data_protection" {
+  description = "Created accounts only. Reused accounts require evidence from their owner."
+  value       = { for key, account in module.storage : key => account.data_protection }
+}
 output "storage_accounts" {
   value = merge(
     { for k, v in module.storage : k => { id = v.id, name = v.name, resource_group_name = v.resource_group_name, owner = var.owner } },

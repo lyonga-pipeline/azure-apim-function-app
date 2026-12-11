@@ -1,4 +1,28 @@
 mock_provider "azapi" {}
+run "optional_blob_pitr" {
+  command = plan
+  variables {
+    storage_accounts = {
+      data = {
+        mode                            = "create"
+        name                            = "examplepitr"
+        blob_point_in_time_restore_days = 7
+        private_endpoints               = { blob = { name = "data-blob-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net" } }
+      }
+    }
+  }
+  assert {
+    condition     = output.storage_data_protection["data"].blob_point_in_time_restore_days == 7 && !output.storage_data_protection["data"].isolated_immutable_backup
+    error_message = "Blob restore does not implicitly provide isolated backup."
+  }
+}
+run "reuse_cannot_mutate_blob_recovery" {
+  command = plan
+  variables {
+    storage_accounts = { data = { mode = "existing", name = "existing", existing_resource_group_name = "foundation", existing_owner = "foundation-owner", blob_point_in_time_restore_days = 7 } }
+  }
+  expect_failures = [var.storage_accounts]
+}
 mock_provider "azurerm" {
   mock_data "azurerm_app_configuration" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.AppConfiguration/configurationStores/shared", endpoint = "https://shared.azconfig.io" }

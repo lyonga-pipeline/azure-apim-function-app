@@ -44,7 +44,7 @@ def enabled(request):
 def contract(pattern, revision="base"):
     require(pattern in PATTERNS, "Select a supported 2.0 application pattern")
     require(
-        revision in ("base", "application-insights-v1"),
+        revision in ("base", "application-insights-v1", "resiliency-v1"),
         "Unknown approved app input contract revision",
     )
     filename = (
@@ -201,6 +201,21 @@ def validate(request, config):
             "Unknown or platform-owned app input",
         )
         no_secrets(values)
+        storage = values.get("storage_accounts", {})
+        require(
+            isinstance(storage, dict), "Application storage accounts must be an object"
+        )
+        pitr_requested = any(
+            isinstance(item, dict)
+            and item.get("blob_point_in_time_restore_days") is not None
+            for item in storage.values()
+        )
+        if pitr_requested and "release" in option:
+            require(
+                approved.get("contract_revisions", {}).get(option["release"]["version"])
+                == "resiliency-v1",
+                "Blob PITR requires a published resiliency-capable release with its approved input contract revision",
+            )
         monitoring = values.get("monitoring", {})
         require(
             isinstance(monitoring, dict), "Application monitoring must be an object"
@@ -304,10 +319,13 @@ def validate(request, config):
                     approved.get("contract_revisions", {}).get(
                         option["release"]["version"], "base"
                     )
-                    == "application-insights-v1",
+                    in ("application-insights-v1", "resiliency-v1"),
                     "Select a published telemetry-capable release with its approved input contract revision",
                 )
-                contract(option["pattern"], "application-insights-v1")
+                contract(
+                    option["pattern"],
+                    approved["contract_revisions"][option["release"]["version"]],
+                )
         environment = settings["environments"][env]
         require(
             environment["agent_pool_id"].startswith("apool-"),
@@ -435,7 +453,7 @@ def handoff(request, config):
                             "client_id": credentials(request, config, env)[
                                 f"{phase}_client_id"
                             ],
-                            "subject": f'organization:{config["hcp_organization"]}:project:{foundation["project"]}:workspace:{app_names["workspaces"][env]}:run_phase:{phase}',
+                            "subject": f"organization:{config['hcp_organization']}:project:{foundation['project']}:workspace:{app_names['workspaces'][env]}:run_phase:{phase}",
                         }
                         for phase in ("plan", "apply")
                     },
@@ -466,10 +484,20 @@ def render(request, config):
         .get(option["release"]["version"], "base")
     )
     variables, inputs = contract(option["pattern"], revision)
+    require(
+        revision == "resiliency-v1"
+        or not any(
+            isinstance(item, dict)
+            and item.get("blob_point_in_time_restore_days") is not None
+            for env in option["environments"].values()
+            for item in env.get("inputs", {}).get("storage_accounts", {}).values()
+        ),
+        "Blob PITR cannot be silently dropped by a legacy input contract",
+    )
     app_names = naming(request, config)
     foundation = names(request, config)
     files = {
-        "README.md": f'# {app_names["repository"]}\n\nApplication infrastructure only; networking stays in {foundation["repository"]}.\n\nEach selected environment consumes pinned 2.0 pattern {option["pattern"]} {option["release"]["version"]} in its own state. Fill required nonsecret inputs and the approved foundation_contract after the foundation apply. Keep secrets in protected workspace variables. The foundation_ready gate starts false; change it only in a reviewed PR after IAM, DNS and dependency evidence is complete. No bootstrap action deploys Azure.\n',
+        "README.md": f"# {app_names['repository']}\n\nApplication infrastructure only; networking stays in {foundation['repository']}.\n\nEach selected environment consumes pinned 2.0 pattern {option['pattern']} {option['release']['version']} in its own state. Fill required nonsecret inputs and the approved foundation_contract after the foundation apply. Keep secrets in protected workspace variables. The foundation_ready gate starts false; change it only in a reviewed PR after IAM, DNS and dependency evidence is complete. No bootstrap action deploys Azure.\n",
         ".gitignore": ".terraform/\n*.tfstate*\n*.tfplan\ncrash.log\n*.auto.tfvars\n!terraform.tfvars.json\n",
         "platform-handoff.json": json.dumps(handoff(request, config), indent=2) + "\n",
         ".azuredevops/pull_request_template.md": "## Application Infrastructure Change\n\n- [ ] Approved pinned 2.0 pattern and correct environment\n- [ ] Foundation output contract and DNS ownership verified\n- [ ] Separate scoped deployment identities and workspace access\n- [ ] No networking resources redeclared or state adopted\n- [ ] Create/reuse ownership reviewed; no secrets in Git\n- [ ] Plan reviewed and production apply approved separately\n",
@@ -500,7 +528,7 @@ def render(request, config):
         monitoring = values.get("monitoring", {})
         if monitoring.get("application_insights", {}).get("enabled", False):
             require(
-                revision == "application-insights-v1",
+                revision in ("application-insights-v1", "resiliency-v1"),
                 "App-owned telemetry requires an approved telemetry-capable pattern release",
             )
             monitoring = {
@@ -521,7 +549,7 @@ def render(request, config):
             values["tags"].update(
                 {
                     "appcode": request["appcode"],
-                    "source_repo": f'ado://{config["ado_organization"]}/{config["ado_project"]}/{app_names["repository"]}',
+                    "source_repo": f"ado://{config['ado_organization']}/{config['ado_project']}/{app_names['repository']}",
                     "created_on": config["request_created_on"],
                     "criticality_tier": request["criticality_tier"],
                     "data_classification": request["data_classification"],
@@ -612,7 +640,7 @@ def render(request, config):
                 'var.foundation_contract.contract_version == "0.1.0"',
                 "startswith(lower(var.foundation_contract.resource_group_id), lower("
                 + json.dumps(
-                    f'/subscriptions/{spec["subscription_id"]}/resourceGroups/'
+                    f"/subscriptions/{spec['subscription_id']}/resourceGroups/"
                 )
                 + "))",
                 'can(regex("^/subscriptions/[^/]+/resourceGroups/[^/]+$", var.foundation_contract.resource_group_id))',

@@ -6,10 +6,15 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/cache"
 export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$work/cache}"
 terraform fmt -check -recursive "$base"
+python3 -B -m unittest discover -s "$base/scripts" -p 'test_assess_resiliency.py'
 export TF_DATA_DIR="$work/application-observability"
 terraform -chdir="$base/modules/application-observability" init -backend=false -input=false -no-color
 terraform -chdir="$base/modules/application-observability" validate -no-color
 terraform -chdir="$base/modules/application-observability" test -no-color
+export TF_DATA_DIR="$work/private-storage-account"
+terraform -chdir="$base/modules/private-storage-account" init -backend=false -input=false -no-color
+terraform -chdir="$base/modules/private-storage-account" validate -no-color
+terraform -chdir="$base/modules/private-storage-account" test -no-color
 for name in aks container-apps api-management cosmos-db postgresql; do
   cmp "$base/patterns/$name/variables.tf" "$base/implementations/$name/variables.tf"
 done

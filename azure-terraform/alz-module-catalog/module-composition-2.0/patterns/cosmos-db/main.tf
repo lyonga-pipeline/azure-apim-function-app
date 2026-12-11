@@ -2,7 +2,16 @@ locals {
   target_id  = azurerm_cosmosdb_account.this.id
   containers = merge({}, [for dk, d in var.databases : { for ck, c in d.containers : "${dk}/${ck}" => merge(c, { database_key = dk }) }]...)
 }
+resource "terraform_data" "region_contract" {
+  lifecycle {
+    precondition {
+      condition     = lower(replace(var.location, " ", "")) == lower(replace(var.account.regions[0].location, " ", "")) && length(distinct([for region in var.account.regions : lower(replace(region.location, " ", ""))])) == length(var.account.regions)
+      error_message = "The account location must match the first ordered write region, and regions must be unique after Azure name normalization."
+    }
+  }
+}
 resource "azurerm_cosmosdb_account" "this" {
+  depends_on                            = [terraform_data.region_contract]
   name                                  = var.account.name
   resource_group_name                   = var.resource_group_name
   location                              = var.location

@@ -1,6 +1,22 @@
 mock_provider "azurerm" {
   mock_resource "azurerm_cosmosdb_account" { defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.DocumentDB/databaseAccounts/example" } }
 }
+run "primary_region_must_match_account_location" {
+  command = plan
+  variables { location = "eastus2" }
+  expect_failures = [terraform_data.region_contract]
+}
+run "reject_region_alias_duplicates" {
+  command = plan
+  variables {
+    account = {
+      name             = "example-prod-cosmos"
+      regions          = [{ location = "Central US" }, { location = "centralus" }]
+      private_endpoint = { name = "example-cosmos-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/spoke/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.documents.azure.com" }
+    }
+  }
+  expect_failures = [terraform_data.region_contract]
+}
 variables {
   location            = "centralus"
   resource_group_name = "example"

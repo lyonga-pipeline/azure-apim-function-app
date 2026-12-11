@@ -1,0 +1,410 @@
+{
+  "schema_version": "1.0.0",
+  "ticket": "203439",
+  "reviewed_on": "2026-12-11",
+  "scope": "Implementation inventory and review questions, not a production recovery certification",
+  "sources": {
+    "azure_sql": {
+      "title": "Azure SQL business continuity",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/business-continuity-high-availability-disaster-recover-hadr-overview"
+    },
+    "sql_failover": {
+      "title": "SQL failover groups",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/auto-failover-group-sql-db"
+    },
+    "storage": {
+      "title": "Azure Storage redundancy",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    },
+    "storage_sync": {
+      "title": "Storage Last Sync Time",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/common/last-sync-time-get"
+    },
+    "blob_restore": {
+      "title": "Block blob point-in-time restore",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/point-in-time-restore-overview"
+    },
+    "blob_api": {
+      "title": "Blob restore API constraints",
+      "url": "https://learn.microsoft.com/en-us/azure/templates/microsoft.storage/2023-05-01/storageaccounts/blobservices"
+    },
+    "cosmos": {
+      "title": "Cosmos DB reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-cosmos-db-nosql"
+    },
+    "cosmos_backup": {
+      "title": "Cosmos continuous backup",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/continuous-backup-restore-introduction"
+    },
+    "postgres": {
+      "title": "PostgreSQL business continuity",
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-business-continuity"
+    },
+    "postgres_backup": {
+      "title": "PostgreSQL backup and restore",
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore"
+    },
+    "bus": {
+      "title": "Service Bus Geo-Replication",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication"
+    },
+    "bus_reliability": {
+      "title": "Service Bus reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus"
+    },
+    "bus_cost": {
+      "title": "Service Bus billing model",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-pricing-billing"
+    },
+    "functions": {
+      "title": "Functions reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-functions"
+    },
+    "app_service": {
+      "title": "App Service reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service"
+    },
+    "health": {
+      "title": "App Service health checks",
+      "url": "https://learn.microsoft.com/en-us/azure/app-service/monitor-instances-health-check"
+    },
+    "vmss": {
+      "title": "VMSS automatic repairs",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs"
+    },
+    "aks": {
+      "title": "AKS reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-aks"
+    },
+    "containers": {
+      "title": "Container Apps reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps"
+    },
+    "apim": {
+      "title": "API Management reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management"
+    },
+    "vault": {
+      "title": "Key Vault reliability",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault"
+    },
+    "event_grid": {
+      "title": "Event Grid reliability design",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid"
+    },
+    "backup": {
+      "title": "Backup ransomware protection",
+      "url": "https://learn.microsoft.com/en-us/azure/backup/protect-backups-from-ransomware-faq"
+    },
+    "backup_mua": {
+      "title": "Backup isolation and multi-user authorization",
+      "url": "https://learn.microsoft.com/en-us/azure/backup/azure-backup-data-protection-best-practices"
+    },
+    "private_network": {
+      "title": "Private endpoint subnet network policy",
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy"
+    },
+    "private_design": {
+      "title": "Private PaaS and central DNS",
+      "url": "https://learn.microsoft.com/en-us/azure/networking/design-guide/private-platform-as-a-service"
+    },
+    "terraform": {
+      "title": "Terraform module composition",
+      "url": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+    }
+  },
+  "questions": [
+    {
+      "id": "R01",
+      "title": "Replication topology",
+      "question": "Which native and pattern-supported topology fits the named failure scenario?",
+      "evidence": "Separate service capability from what the pinned module actually provisions. Record API/provider, SKU, regions, write mode and data/configuration/message coverage."
+    },
+    {
+      "id": "R02",
+      "title": "Data loss and consistency",
+      "question": "Which contractual bound, service objective and measured data-loss result apply?",
+      "evidence": "Record scope, consistency, acknowledgment semantics, lag and exceptions. Mark unknown guarantees explicitly. A typical latency or SLA uptime percentage is not an end-to-end RPO."
+    },
+    {
+      "id": "R03",
+      "title": "Replication readiness",
+      "question": "Which prerequisites and initial seeding gates establish a healthy secondary?",
+      "evidence": "Record initial snapshot/seed completion, readiness status, lag metrics, identity/network dependencies and rollback. Resource creation alone is insufficient."
+    },
+    {
+      "id": "T01",
+      "title": "Failover authority",
+      "question": "Who can invoke planned or forced failover and accept the data-loss risk?",
+      "evidence": "Name the operator, approval, API/runbook, control-plane dependency, force conditions and fencing. Terraform apply is not the default incident action."
+    },
+    {
+      "id": "T02",
+      "title": "Restore sequence",
+      "question": "Which ordered steps restore the business transaction?",
+      "evidence": "Include data, identity/secret/certificate access, network/DNS, capacity, host/application delivery, validation and failback. Separate parallel work from critical-path elapsed time."
+    },
+    {
+      "id": "T03",
+      "title": "Endpoint continuity",
+      "question": "Which endpoint, DNS, credentials and client caches change during recovery?",
+      "evidence": "Distinguish stable listeners/namespace names from new restore resources. Test DNS TTLs, pools, SDK retries and credential refresh. Do not assume unchanged URLs imply immediate availability."
+    },
+    {
+      "id": "T04",
+      "title": "Detection and health",
+      "question": "Which probe settings and platform limits contribute to recovery time?",
+      "evidence": "Record cadence, thresholds, warm-up/repair grace, replacement limits, application readiness, detection and declaration delays. Do not turn one timeout into an RTO guarantee."
+    },
+    {
+      "id": "P01",
+      "title": "Point-in-time recovery",
+      "question": "Which data types have recoverable clean points, with what actual retention?",
+      "evidence": "Record creation-time constraints, recovery granularity, oldest usable point, target region/resource and successful restore evidence. Blob, queue, table, file and database recovery differ."
+    },
+    {
+      "id": "P02",
+      "title": "Cyber recovery isolation",
+      "question": "Can compromised production credentials destroy all usable recovery points?",
+      "evidence": "Identify workload-supported immutable/soft-delete controls, separate authorization/Resource Guard, keys, retention locks and an isolated clean-room restore. Replication and soft delete alone do not prove isolation."
+    },
+    {
+      "id": "P03",
+      "title": "Messages in flight",
+      "question": "Which messages and processing state survive, and how are duplicates replayed safely?",
+      "evidence": "Distinguish metadata-only and data replication, delivery acknowledgment, sessions/ordering, DLQs, outbox/inbox and idempotency. Treat Event Grid as a separately assessed dependency."
+    },
+    {
+      "id": "F01",
+      "title": "Minimum supported tier",
+      "question": "Which exact SKU, region and provider/API unlock each requested feature?",
+      "evidence": "Record authoritative feature support and deployment quota/capacity. A generic Standard/Premium label is insufficient across Azure services."
+    },
+    {
+      "id": "F02",
+      "title": "Resilience cost",
+      "question": "What is the workload-specific incremental monthly cost and sensitivity?",
+      "evidence": "Record dated currency/region prices, utilization, replicas, licenses, transfer, backup/versioning, edge/network and operational effort. Compute the multiplier from a defined baseline, never a universal 2x/2.5x assumption."
+    },
+    {
+      "id": "F03",
+      "title": "Downstream dependencies",
+      "question": "Which additional infrastructure and owners must support recovery?",
+      "evidence": "Include secondary network/DNS, ingress/Cloudflare/Front Door/Traffic Manager as appropriate, registry/images, secrets, identities, monitoring, private runners and state access."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "resource-services",
+      "title": "Application dependencies",
+      "configured": "Creates or reuses identities, vaults and Standard StorageV2. New storage defaults to ZRS with blob versioning, change feed and 30-day soft delete. Optional blob PITR must be shorter than soft delete. Vaults enable purge protection.",
+      "regional_options": "Geo storage types can replicate supported data asynchronously. Key Vault regional failover depends on Azure's supported geography and service decision. Separate vaults and content replication can support stricter regional targets.",
+      "protection": "Blob PITR protects eligible block-blob changes only. Queue, table and file recovery require separate designs. No isolated immutable vault or WORM policy is provisioned.",
+      "endpoints": "Storage recovery can retain the account DNS name during account failover, but restored resources and vault alternatives require an endpoint/identity/DNS plan.",
+      "qualification": "Storage lag, restore and vault access tests. Backup isolation, required subresources and owner proof for reused resources.",
+      "source_ids": [
+        "storage",
+        "storage_sync",
+        "blob_restore",
+        "blob_api",
+        "vault",
+        "backup_mua"
+      ],
+      "code_references": [
+        "patterns/resource-services/main.tf",
+        "modules/private-storage-account/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "windows-function-app",
+      "title": "Windows Functions",
+      "configured": "Private dedicated Premium v3 hosting, two workers by default, optional zonal plan, UAMI-based host storage and health checks. Host storage belongs to its declared creating or existing owner.",
+      "regional_options": "Deploy separate regional Function Apps and recover data plus triggers. The current pattern creates one regional host and no regional router.",
+      "protection": "Function code can be redeployed. Host storage and durable orchestration state need service-specific data recovery. Replication alone does not make trigger processing idempotent.",
+      "endpoints": "Each regional app has a distinct hostname. Select an approved ingress/failover mechanism and prevent simultaneous consumers from causing unintended duplicate effects.",
+      "qualification": "Prove host-storage private access, code availability, retry behavior, trigger activation order and transactional recovery.",
+      "source_ids": [
+        "functions",
+        "health",
+        "storage"
+      ],
+      "code_references": [
+        "patterns/windows-function-app/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "web-app",
+      "title": "Web applications",
+      "configured": "Windows/Linux private hosting with dedicated or reused Premium v3 plan. Two workers default. Zonal hosting remains explicit. Validation rejects one-worker zonal requests and invalid health-check windows.",
+      "regional_options": "A second regional app and external traffic routing require composition outside this one-region host pattern.",
+      "protection": "Application data belongs in external stores. App deployment/rollback and data restore have different owners and sequences.",
+      "endpoints": "Regional app hostnames differ. A stable global ingress can hide origin changes after health and data readiness checks.",
+      "qualification": "Test authenticated readiness, client caches/retries and regional origin recovery. A worker health setting does not define application RTO.",
+      "source_ids": [
+        "app_service",
+        "health"
+      ],
+      "code_references": [
+        "patterns/web-app/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "azure-sql",
+      "title": "Azure SQL Database",
+      "configured": "Entra-only private logical server or reuse, workload databases, configurable zone redundancy, default 35-day short-term retention, Geo backup storage and optional long-term retention.",
+      "regional_options": "Azure supports active geo-replication and failover groups. This pattern does not create secondaries or listeners. Backups alone provide geo-restore rather than a hot secondary.",
+      "protection": "PITR creates a recovered database. Long-term retention is separate from independently isolated immutable backup. Retention and SKU constraints need review.",
+      "endpoints": "A failover-group listener can preserve the client endpoint. Geo-restore creates a resource needing application/configuration reconciliation.",
+      "qualification": "Choose restore versus warm replica, approve failover authority and inspect seeding/lag. Azure's typical timings are not an app-level guarantee.",
+      "source_ids": [
+        "azure_sql",
+        "sql_failover"
+      ],
+      "code_references": [
+        "patterns/azure-sql/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "service-bus",
+      "title": "Service Bus messaging",
+      "configured": "Private Premium namespace or reuse, queues/topics/subscriptions, duplicate detection, sessions where selected, dead-lettering and scoped data-plane roles. No regional replication is configured.",
+      "regional_options": "Premium Geo-Replication can copy messages and state. Metadata Geo-Disaster Recovery does not copy message data. Neither capability is enabled by this pattern.",
+      "protection": "Replay, delivery ordering, deduplication and dead-letter recovery remain application/operations responsibilities. Idempotent consumers are still required after forced recovery.",
+      "endpoints": "Geo-Replication can preserve the namespace hostname. Existing single-region namespaces require a reviewed regional design and promotion process.",
+      "qualification": "Choose data versus metadata protection explicitly. Check secondary readiness, lag, client reconnect and unreconciled message state before/after promotion.",
+      "source_ids": [
+        "bus",
+        "bus_reliability",
+        "bus_cost"
+      ],
+      "code_references": [
+        "patterns/service-bus/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "vmss-application",
+      "title": "VMSS applications",
+      "configured": "Pinned gallery image/application versions, zonal instance placement, application health extension and automatic replacement. Externalized application state is required.",
+      "regional_options": "Compose regional scale sets with external data replication, regional network capacity and an approved router. No cross-region VMSS failover is configured.",
+      "protection": "Hosts are disposable in this profile. Image availability, configuration, credentials and external state must support rebuild. Persistent OS-disk backup is not the recovery strategy.",
+      "endpoints": "Regional/private origins and load balancers require explicit recovery routing. The repair policy includes a 30-minute grace period and does not promise outage RTO.",
+      "qualification": "EE owns certified images and packages. Test capacity, image distribution, application readiness, external state and rollback/failback.",
+      "source_ids": [
+        "vmss"
+      ],
+      "code_references": [
+        "patterns/vmss-application/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "aks",
+      "title": "Kubernetes applications",
+      "configured": "Private Standard AKS with >=3 system nodes and zonal system/user pools, workload identity, controlled maintenance, and monitoring. Kubernetes version remains pinned.",
+      "regional_options": "Separate regional clusters and ingress/data replication require composition. Managed node images remain AKS-supported rather than generic VMSS golden images.",
+      "protection": "Workloads, manifests and persistent-volume protection need GitOps/backup ownership. The pattern does not install a complete application backup/recovery system.",
+      "endpoints": "Ingress, service discovery and data connections need regional recovery configuration. Cluster health does not establish business transaction health.",
+      "qualification": "EE/app teams must prove PDBs, topology spread, replicas, PV recovery, registry access and regional cluster recreation.",
+      "source_ids": [
+        "aks"
+      ],
+      "code_references": [
+        "patterns/aks/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "container-apps",
+      "title": "Container Apps",
+      "configured": "Internal zone-redundant environment or reuse, digest-pinned apps, startup/liveness/readiness probes and >=2 minimum replicas. Terraform owns the selected revision/settings surface.",
+      "regional_options": "Use separate regional environments, reachable images, external data recovery and a routing layer. This pattern deploys one region.",
+      "protection": "Ephemeral files do not survive replica replacement. External persistence and recovery are required. No built-in app data backup is configured.",
+      "endpoints": "Each regional environment/app needs an origin route. A global/private ingress strategy is a separate ownership decision.",
+      "qualification": "Test image/secret reachability, probe semantics, revisions, regional redeployment and downstream data readiness.",
+      "source_ids": [
+        "containers"
+      ],
+      "code_references": [
+        "patterns/container-apps/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "api-management",
+      "title": "API Management",
+      "configured": "Classic Premium internal gateway with zonal capacity, UAMI, TLS baseline and diagnostics. API/policy content has a separate delivery owner.",
+      "regional_options": "Azure offers tier-specific regional options. This pattern configures no additional region and does not claim Premium v2 equivalence.",
+      "protection": "API configuration export/versioning, certificates, secrets, backend readiness and supported backup mechanisms require a runbook.",
+      "endpoints": "Gateway traffic routing and control-plane recovery differ. Internal networking and backend/DNS routes must work independently in the recovery region.",
+      "qualification": "Approve exact tier/region capabilities, API delivery state ownership, certificate access and backend transaction probes.",
+      "source_ids": [
+        "apim"
+      ],
+      "code_references": [
+        "patterns/api-management/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "cosmos-db",
+      "title": "Cosmos DB NoSQL",
+      "configured": "Private Entra-only NoSQL, ordered regional configuration, automatic failover when multiple regions are selected, one write region, Session/Eventual/ConsistentPrefix consistency and 7/30-day continuous backup.",
+      "regional_options": "The pattern supports single-write accounts with multiple regions. Multi-write, Strong and Bounded Staleness profiles are not exposed. Source service claims must match consistency and topology.",
+      "protection": "Continuous backup provides a restore window, not an independently isolated immutable backup guarantee. Restore must use an approved new-resource procedure.",
+      "endpoints": "The account endpoint and SDK region preferences support routing across configured regions. SDK retry/consistency and restore endpoint handoff need testing.",
+      "qualification": "Verify primary-region consistency, seed/lag state, SDK behavior, write failover and clean-data restore. No app RPO/RTO is inferred.",
+      "source_ids": [
+        "cosmos",
+        "cosmos_backup"
+      ],
+      "code_references": [
+        "patterns/cosmos-db/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    },
+    {
+      "id": "postgresql",
+      "title": "PostgreSQL Flexible Server",
+      "configured": "Private Entra-only General Purpose server, synchronous zonal HA with distinct zones, default 35-day backup retention and optional geo-redundant backups.",
+      "regional_options": "Geo-backup restore differs from a warm regional read replica. The pattern does not create cross-region replicas or coordinate promotion.",
+      "protection": "PITR/geo-restore create recovery resources. Supported retention is 7-35 days in this profile. Re-establish HA, identity, grants and protection after restore.",
+      "endpoints": "HA can preserve the server endpoint. Restores or separately promoted regional servers require a planned endpoint/connection handoff.",
+      "qualification": "Check geography/SKU, actual restore time, WAL/backup recency, database roles and failback. Avoid unconditional claims of a five-minute RPO.",
+      "source_ids": [
+        "postgres",
+        "postgres_backup"
+      ],
+      "code_references": [
+        "patterns/postgresql/main.tf"
+      ],
+      "rto_guarantee_seconds": null,
+      "rpo_guarantee_seconds": null,
+      "live_recovery_verified": false
+    }
+  ]
+}

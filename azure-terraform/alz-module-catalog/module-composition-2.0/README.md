@@ -64,6 +64,8 @@ Run `bash scripts/verify.sh` for format checks, provider initialization, validat
 
 Read [deployment](deployment.md), [VMSS handoff](vmss-delivery.md), [ownership](ownership-and-composition.md) and [story/recovery gates](delivery-and-resilience.md). Architecture approval, live network/identity checks, representative workload testing, migrations and measured recovery remain release gates.
 
+See the [ticket 203439 resiliency assessment](resiliency/README.md) for the 13-question evidence checklist, service capability inventory, composition decisions and optional blob PITR contract. This is not a claim of completed regional DR or live recovery certification.
+
 The new profiles pin AzureRM 4.81.0 for reproducibility. Provider upgrades are reviewed and tested changes. A clean mock plan is not proof of supported regional SKU capacity, network paths or a successful client deployment.
 
 The .NET application profiles default to .NET 10; applications must target a supported compatible runtime before deployment. This does not change the Engineering Enablement-owned VM image requirements.
