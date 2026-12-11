@@ -112,6 +112,10 @@ run "create" {
     condition     = length(module.identity) == 1 && length(module.storage) == 1 && length(module.vault) == 1 && length(module.storage_endpoint) == 1 && length(module.vault_endpoint) == 1
     error_message = "Expected composed identities, storage, vault and endpoints."
   }
+  assert {
+    condition     = output.composition_contract.dependencies["storage.host"].managed_here && output.composition_contract.dependencies["storage.host"].owner == var.owner && output.composition_contract.private_connections["storage.host.blob"].resource_reference == "storage.host" && !output.composition_contract.network_foundation_managed_here
+    error_message = "Expose the actual storage owner and endpoint edge without claiming network ownership."
+  }
 }
 run "reuse" {
   command = plan
@@ -123,6 +127,10 @@ run "reuse" {
   assert {
     condition     = length(module.identity) == 0 && length(module.storage) == 0 && length(module.vault) == 0 && length(module.storage_endpoint) == 0
     error_message = "Reuse must not declare existing resources or endpoints for management."
+  }
+  assert {
+    condition     = output.composition_contract.dependencies["storage.host"].owner == "spoke" && !output.composition_contract.dependencies["storage.host"].managed_here && length(output.composition_contract.private_connections) == 0 && !output.composition_contract.private_dns_zone_groups_managed_here
+    error_message = "Reuse must expose its original owner with no owned endpoint/DNS group."
   }
 }
 run "reject_missing_existing_owner" {
@@ -147,6 +155,10 @@ run "disabled_dependencies_do_nothing" {
   assert {
     condition     = length(module.identity) + length(module.storage) + length(module.vault) + length(module.configuration) + length(data.azurerm_key_vault.existing) + length(module.diagnostics) == 0
     error_message = "Disabled dependencies must create neither Azure resources nor lookups/diagnostics."
+  }
+  assert {
+    condition     = length(output.composition_contract.dependencies) == 0 && length(output.composition_contract.private_connections) == 0 && length(output.composition_contract.role_assignments) == 0
+    error_message = "Disabled entries must not leak phantom dependencies into the ownership contract."
   }
 }
 run "private_configuration_store" {
@@ -189,6 +201,10 @@ run "scoped_application_access" {
   assert {
     condition     = length(azurerm_role_assignment.application) == 1 && length(module.storage) == 0
     error_message = "Delegated access may be owned here without taking over the shared account."
+  }
+  assert {
+    condition     = output.composition_contract.role_assignments["read"].writer == var.owner && output.composition_contract.role_assignments["read"].resource_reference == "storage.data" && output.composition_contract.dependencies["storage.data"].owner == "spoke"
+    error_message = "A delegated role writer must not become the owner of its reused service."
   }
 }
 run "reject_unapproved_shared_access" {

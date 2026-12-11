@@ -37,15 +37,20 @@ module "function" {
   monitoring           = merge(var.monitoring, { application_insights_connection_string = var.application.application_insights_connection_string })
   runtime              = var.runtime
   application_settings = var.application_settings
+  host_rbac_owner      = var.host_rbac_owner
 }
 output "application" { value = module.function.application }
 output "services" {
   value = {
-    identities           = module.services.identities
-    storage_accounts     = module.services.storage_accounts
-    key_vaults           = module.services.key_vaults
-    configuration_stores = module.services.configuration_stores
-    access_binding_ids   = module.services.access_binding_ids
+    identities              = module.services.identities
+    storage_accounts        = module.services.storage_accounts
+    storage_data_protection = module.services.storage_data_protection
+    storage_container_ids   = module.services.storage_container_ids
+    private_endpoint_ids    = module.services.private_endpoint_ids
+    key_vaults              = module.services.key_vaults
+    configuration_stores    = module.services.configuration_stores
+    access_binding_ids      = module.services.access_binding_ids
+    composition_contract    = module.services.composition_contract
   }
 }
 provider "azapi" {

@@ -82,6 +82,10 @@ run "existing_owner_can_explicitly_delegate_component_grants" {
     condition     = length(module.component) == 0 && !output.application_insights.managed_here && output.application_insights.owner == "foundation-owner" && length(azurerm_role_assignment.publisher) == 1 && azurerm_role_assignment.publisher["app"].scope == "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/foundation/providers/Microsoft.Insights/components/orders-existing"
     error_message = "Explicit delegation grants only component-scoped publishing and never adopts the component."
   }
+  assert {
+    condition     = output.application_insights.publisher_role_assignment_owner == var.owner && output.application_insights.owner == "foundation-owner" && output.application_insights.alert_owner == null
+    error_message = "Component, publisher grants and optional alerts must retain separate explicit owners."
+  }
 }
 run "reuse_rejects_unverified_security_attestation" {
   command = plan
@@ -164,6 +168,10 @@ run "workload_can_tune_sampling_cap_and_alerts" {
   assert {
     condition     = module.component[0].security_configuration.sampling_percentage == 25 && module.component[0].security_configuration.daily_data_cap_in_gb == 10 && length(module.failed_requests) == 1
     error_message = "Approved app-specific tuning must be preserved without creating shared routing resources."
+  }
+  assert {
+    condition     = output.application_insights.alert_owner == var.owner && output.application_insights.publisher_role_assignment_owner == var.owner
+    error_message = "The creating workspace must own its alert and publishing grants, not the central LAW."
   }
 }
 run "reuse_does_not_adopt_or_grant_access" {
@@ -257,6 +265,10 @@ run "disabled_leaves_no_resources" {
   assert {
     condition     = length(module.component) == 0 && length(azurerm_role_assignment.publisher) == 0 && length(module.failed_requests) == 0 && output.application_insights.id == null
     error_message = "Optional telemetry must stay off without changing an existing owner."
+  }
+  assert {
+    condition     = output.application_insights.alert_owner == null && output.application_insights.publisher_role_assignment_owner == null && length(output.application_insights.publisher_role_assignment_ids) == 0
+    error_message = "Disabled telemetry must publish no phantom child owner or assignment."
   }
 }
 run "invalid_cap_rejected" {

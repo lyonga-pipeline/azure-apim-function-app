@@ -66,6 +66,8 @@ Read [deployment](deployment.md), [VMSS handoff](vmss-delivery.md), [ownership](
 
 See the [ticket 203439 resiliency assessment](resiliency/README.md) for the 13-question evidence checklist, service capability inventory, composition decisions and optional blob PITR contract. This is not a claim of completed regional DR or live recovery certification.
 
+The [composition and lifecycle mapping](composition-and-lifecycle.md) aligns the screenshot's reusable modules with actual state owners, dependency edges, create/reuse modes and release/retirement procedures across all 11 patterns.
+
 The new profiles pin AzureRM 4.81.0 for reproducibility. Provider upgrades are reviewed and tested changes. A clean mock plan is not proof of supported regional SKU capacity, network paths or a successful client deployment.
 
 The .NET application profiles default to .NET 10; applications must target a supported compatible runtime before deployment. This does not change the Engineering Enablement-owned VM image requirements.

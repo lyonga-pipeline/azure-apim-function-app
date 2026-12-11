@@ -148,4 +148,62 @@ variables {
 }
 run "same_root_composition" {
   command = plan
+  assert {
+    condition     = output.composition_contract.host.role_assignments.writer_workspace == var.owner && output.composition_contract.hosting_plan.managed_here && output.services.composition_contract.dependencies["storage.host"].managed_here && length(output.services.private_endpoint_ids) == 4
+    error_message = "The stack must expose host, dependency and endpoint ownership without flattening their lifecycles."
+  }
+}
+
+run "reject_duplicate_host_queue_role" {
+  command = plan
+  variables {
+    access_bindings = { duplicate = { identity_key = "app", resource_type = "storage", resource_key = "host", role = "Storage Queue Data Contributor" } }
+  }
+  expect_failures = [terraform_data.composition_contract]
+}
+run "reject_duplicate_host_table_role" {
+  command = plan
+  variables {
+    access_bindings = { duplicate = { identity_key = "app", resource_type = "storage", resource_key = "host", role = "Storage Table Data Contributor" } }
+  }
+  expect_failures = [terraform_data.composition_contract]
+}
+run "allow_distinct_application_data_role" {
+  command = plan
+  variables {
+    access_bindings = { read = { identity_key = "app", resource_type = "storage", resource_key = "host", role = "Storage Blob Data Reader" } }
+  }
+  assert {
+    condition     = length(output.services.access_binding_ids) == 1
+    error_message = "Separate application data grants must remain available."
+  }
+}
+run "external_host_roles_are_not_created_here" {
+  command = plan
+  variables { host_rbac_owner = "external" }
+  assert {
+    condition     = length(output.composition_contract.host.role_assignments.ids) == 0 && output.composition_contract.host.role_assignments.writer_workspace == null && output.composition_contract.host.role_assignments.external_writer_evidence_required
+    error_message = "External authorization must not gain a second writer or a fabricated workspace owner."
+  }
+}
+run "reused_plan_keeps_its_owner" {
+  command = plan
+  variables {
+    hosting_plan = { mode = "existing", name = "shared", existing_resource_group_name = "example", existing_owner = "shared-hosting-workspace" }
+  }
+  assert {
+    condition     = !output.composition_contract.hosting_plan.managed_here && output.composition_contract.hosting_plan.owner == "shared-hosting-workspace"
+    error_message = "App hosting-plan reuse must not imply ownership transfer."
+  }
+}
+run "new_host_storage_needs_all_host_service_paths" {
+  command = plan
+  variables {
+    storage_accounts = { host = {
+      mode              = "create"
+      name              = "examplehost"
+      private_endpoints = { blob = { name = "blob-pe", subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/endpoints", private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net" } }
+    } }
+  }
+  expect_failures = [terraform_data.composition_contract]
 }

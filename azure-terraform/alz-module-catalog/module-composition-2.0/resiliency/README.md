@@ -24,6 +24,8 @@ Do not enable retention changes or immutable locks on existing production data w
 
 ## Composition decision
 
+The [implementation-level composition and lifecycle mapping](../composition-and-lifecycle.md) covers all 11 patterns, exact writer boundaries, screenshot decisions, dependency edges and publish/upgrade/transfer/retirement procedures. Additive `composition_contract` outputs expose selected ownership and resource relationships without claiming live readiness or external approvals. Function-stack guards prevent duplicate host roles and missing private host-storage service paths; telemetry outputs distinguish component, alert and publisher-grant owners.
+
 Follow HashiCorp's flat module-composition and dependency-injection approach. Publish small secured base modules and opinionated application patterns. Use create/reuse contracts and stable outputs, not duplicated ownership.
 
 | Boundary | Resource and state owner | Lifecycle |

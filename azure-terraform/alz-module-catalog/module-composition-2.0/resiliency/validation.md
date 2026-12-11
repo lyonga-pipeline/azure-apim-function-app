@@ -7,7 +7,7 @@ Reviewed December 11, 2026. Baseline commit: `1f982fa4e8ee56b6d28f29baf8f4bfccd7
 | Check | Result | Meaning |
 | --- | --- | --- |
 | `terraform fmt -check -recursive module-composition-2.0` | Passed | Native Terraform formatting |
-| `bash scripts/verify.sh` from 2.0 directory | 143 mock tests passed | Child modules, 11 patterns, 11 roots, stacks and ownership examples |
+| `bash scripts/verify.sh` from 2.0 directory | 149 mock tests passed | Child modules, 11 patterns, 11 roots, stacks and ownership examples |
 | `python3 -B -m unittest discover -s scripts -p test_assess_resiliency.py` | 13 passed | Offline record completeness, invalid inputs, dates, target breaches, external dependencies and failback |
 | Spoke-vending `python3 -B -m unittest discover -s tests -p 'test_*.py'` | 130 passed | Self-service contracts and mocked automation; no actual PR or cloud resource created |
 | Spoke-vending `python3 -B tests/verify_application.py` | 22 consumer validations, 72 guarded mock plans passed | All 11 patterns plus frozen telemetry and new resiliency contract, dev/test/uat/prod resource-services cases |
@@ -35,7 +35,15 @@ The scoped Checkov secrets scan completed without findings. The existing spoke-v
 - No universal RPO/RTO guarantee, cost multiplier or production readiness approval is asserted.
 - No resource/state adoption, state move or ownership migration was performed.
 - The other team's `compeer-terraform-repo-workspace` checkout remains unchanged.
-- The Word briefing and saved seven-slide presentation are design-review outputs. They distinguish configured capability from native service options and measured workload evidence.
+- The Word briefing and saved slide presentation are design-review outputs. They distinguish configured capability from native service options and measured workload evidence.
 - Confluence publication and ADO ticket closure were not performed.
 
 For release and qualification requirements, see [the assessment](README.md) and [the source/capability inventory](catalog.json).
+
+## Composition follow-up
+
+Follow-up baseline: `1bcb5a38255214c59384b78270493ebbba29ce2d`. The suite increased from 143 to 149 mock tests with six Function-stack cases for duplicate queue/table host grants, distinct app grants, external host-role ownership, reused hosting-plan ownership and incomplete new host-storage endpoint paths. Existing tests also assert resource-services create/reuse/disabled ownership, endpoint edges, delegated grant ownership and telemetry component/alert/grant separation.
+
+New outputs are additive and nonsecret. Pattern input schemas and frozen self-service snapshots are unchanged. Function-stack adds a defaulted host-role-writer input and intentionally rejects conflicting/incomplete private host compositions. No Azure resource is moved or adopted; the new local contract guard uses Terraform's built-in data resource only.
+
+The follow-up Checkov scan again reports 75 passed, 24 failed, no parsing errors and no new failed check/resource/path identities. No new suppression was added. External ownership approvals, DNS/IAM connectivity and runtime propagation still require live evidence. The [composition guide](../composition-and-lifecycle.md) records screenshot alignment, all 11 lifecycle boundaries and producer/consumer handoff requirements.

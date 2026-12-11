@@ -1,5 +1,7 @@
 # Ownership and Composition
 
+See the [screenshot mapping, all-pattern dependency matrix and lifecycle procedures](composition-and-lifecycle.md) for the implementation-level boundaries and handoff requirements.
+
 ## One Writer per Resource or Setting
 
 Default repository boundary: platform repository for the existing spoke foundation, application repository for the consuming application infrastructure, and catalogue for reusable versioned patterns. See [deployment layouts](repository-layouts/README.md). Keep blueprint-provided vaults, identities and storage in foundation state; only additional dedicated application dependencies are created in application state. Existing-resource mode does not transfer ownership.
@@ -7,7 +9,8 @@ Default repository boundary: platform repository for the existing spoke foundati
 | Surface | Proposed writer | Consumer responsibility |
 |---|---|---|
 | Shared hub, routing, DNS zones, central LAW | Owning platform workspace | Consume approved IDs; request changes through owner |
-| Workload subnets, private endpoints and DNS links | Explicit network/workload owner agreed per deployment | Never declare the same association in two states |
+| Workload subnets, NSG/route associations and shared DNS zones/links | Named foundation/network workspace | Applications consume IDs; one writer per association |
+| New application private endpoints and DNS zone groups | Named application service workspace | Endpoint NIC is Azure-created; the zone group does not transfer ownership of the shared zone/link |
 | Function App, dedicated hosting/storage | Workload Terraform workspace | Size and configure within policy; own lifecycle |
 | Shared hosting, vault, identity | Existing owner workspace | Read contract; do not adopt by declaring another resource |
 | RBAC assignments | Named authorization owner per assignment | Specify principal, scope, role and assignment owner |

@@ -20,3 +20,5 @@ output "private_endpoint_ids" {
 }
 output "configuration_stores" { value = module.workload.configuration_stores }
 output "access_binding_ids" { value = module.workload.access_binding_ids }
+output "storage_container_ids" { value = module.workload.storage_container_ids }
+output "composition_contract" { value = module.workload.composition_contract }
