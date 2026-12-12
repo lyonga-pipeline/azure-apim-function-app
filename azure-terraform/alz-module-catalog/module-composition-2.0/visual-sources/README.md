@@ -20,8 +20,9 @@ not automatically update `build_visuals.mjs` or the other source formats.
 
 ## Code And Ownership Checks
 
-Baseline: `7211576d9e4187e1bee7eea5a0b3ab9b43264ff5`, reviewed December 11, 2026.
-The manifest hashes the refined document and 19 code/reference files. Important
+Review baseline: `99515d8c59528b4752a3ca1f6770a6806f10f284` plus the enterprise
+review corrections, reviewed December 12, 2026. The manifest records exact
+content hashes of the refined document and listed code/reference files. Important
 implementation edges checked for the diagrams include:
 
 | Edge Or Claim | Local Evidence |
@@ -36,6 +37,8 @@ implementation edges checked for the diagrams include:
 | SQL/PostgreSQL backup/HA controls are not cross-region warm replicas | Their pattern `main.tf` and `variables.tf` files |
 | Service Bus does not configure data Geo-Replication or metadata Geo-DR | `patterns/service-bus/main.tf`, `resiliency/catalog.json` |
 | All 11 catalogue entries retain unspecified RPO/RTO guarantees and unverified live recovery | `resiliency/catalog.json` |
+| Proposed tier requirements, transaction RPO, HCP/pipeline failure evidence and post-failover protection | `resiliency/catalog.json`, `scripts/assess_resiliency.py` |
+| Separate 600-second health and PT30M repair clocks, without changing VMSS defaults | `patterns/vmss-application/main.tf`, `variables.tf`, `outputs.tf` |
 
 `composition_contract` is declared selection/owner metadata, not a complete live
 dependency graph or evidence of organizational owner acceptance. Foundation,
@@ -65,6 +68,11 @@ No package installation into this module directory is needed.
 RUNTIME_NODE_MODULES=/path/to/approved/node_modules node visual-sources/build_visuals.mjs
 PYTHONDONTWRITEBYTECODE=1 python3 visual-sources/validate_visuals.py
 ```
+
+The proposed tier labels/numbers are read from `resiliency/catalog.json`, the
+same source used for the Word capability matrix and assessment contract. They
+are not company-approved timing policy, live measurements or automatic topology
+switches. The native diagram remains six pages; the one-page matrix is in Word.
 
 The Python verifier needs Pillow in the approved environment. It reads but does
 not modify the refined document or infrastructure. The builder checks text fit,

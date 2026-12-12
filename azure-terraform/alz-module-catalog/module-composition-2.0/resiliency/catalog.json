@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "ticket": "203439",
-  "reviewed_on": "2026-12-11",
+  "reviewed_on": "2026-12-12",
   "scope": "Implementation inventory and review questions, not a production recovery certification",
   "sources": {
     "azure_sql": {
@@ -111,8 +111,56 @@
     "terraform": {
       "title": "Terraform module composition",
       "url": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+    },
+    "storage_failover": {
+      "title": "Storage planned and unplanned failover protection",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance"
+    },
+    "vmss_health": {
+      "title": "VMSS application health extension",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-health-extension"
+    },
+    "sql_backups": {
+      "title": "Azure SQL automated backup retention",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview"
     }
   },
+  "criticality_tiers": [
+    {
+      "id": "tier-0", "label": "Mission critical", "example": "Time-critical business transaction",
+      "illustrative_rto_seconds": 900, "illustrative_rpo_seconds": 0,
+      "mandatory_question_ids": ["R01", "R02", "R03", "T01", "T02", "T03", "T04", "P01", "P02", "P03", "F01", "F02", "F03"]
+    },
+    {
+      "id": "tier-1", "label": "Business critical", "example": "Important production service",
+      "illustrative_rto_seconds": 3600, "illustrative_rpo_seconds": 900,
+      "mandatory_question_ids": ["R01", "R02", "R03", "T01", "T02", "T03", "T04", "P01", "P02", "P03", "F01", "F02", "F03"]
+    },
+    {
+      "id": "tier-2", "label": "Standard", "example": "Recoverable internal service",
+      "illustrative_rto_seconds": 86400, "illustrative_rpo_seconds": 14400,
+      "mandatory_question_ids": ["R02", "T01", "T02", "T03", "P01", "P02", "F01", "F02", "F03"]
+    },
+    {
+      "id": "tier-3", "label": "Noncritical / disposable", "example": "Development or reproducible scratch data",
+      "illustrative_rto_seconds": 259200, "illustrative_rpo_seconds": 86400,
+      "mandatory_question_ids": ["R02", "T02", "P01", "P02", "F02", "F03"]
+    }
+  ],
+  "tier_policy": "Proposed review profiles and illustrative upper planning targets only, not approved Compeer policy, guarantees, deployment defaults or mandatory topology. Business impact analysis approves actual targets. Every question needs a disposition; mandatory N/A needs an approval reference, conditional N/A needs scoped rationale, evidence and owner.",
+  "capability_matrix": [
+    {"pattern": "resource-services", "zone": "C: storage ZRS default", "region": "S: geo Storage; vault service-specific", "pitr": "S: eligible blobs only", "immutable": "N", "authority": "N: service runbook; vault Microsoft", "endpoint": "N: recovery handoff"},
+    {"pattern": "windows-function-app", "zone": "S: zonal plan", "region": "N: secondary host/router", "pitr": "N: host data external", "immutable": "N", "authority": "N: app/operator runbook", "endpoint": "N: regional hostname"},
+    {"pattern": "web-app", "zone": "S: zonal plan", "region": "N: secondary host/router", "pitr": "N: app data external", "immutable": "N", "authority": "N: app/operator runbook", "endpoint": "N: regional hostname"},
+    {"pattern": "vmss-application", "zone": "C: zonal instances", "region": "N: regional scale set", "pitr": "N: external state", "immutable": "N", "authority": "N: regional runbook; C: VM repair", "endpoint": "N: ingress handoff"},
+    {"pattern": "aks", "zone": "C: zonal node pools", "region": "N: second cluster", "pitr": "N: PV/app protection", "immutable": "N", "authority": "N: regional runbook", "endpoint": "N: regional ingress"},
+    {"pattern": "container-apps", "zone": "C: new environment", "region": "N: second environment", "pitr": "N: external state", "immutable": "N", "authority": "N: regional runbook", "endpoint": "N: regional origin"},
+    {"pattern": "api-management", "zone": "C: classic Premium zones", "region": "N: additional region", "pitr": "N: API/version recovery", "immutable": "N", "authority": "N: regional runbook", "endpoint": "N: gateway + backend"},
+    {"pattern": "azure-sql", "zone": "S: database zones", "region": "C: Geo backup; N: replica", "pitr": "C: 35-day default", "immutable": "N: isolated backup", "authority": "N: restore/failover runbook", "endpoint": "N: listener/restore handoff"},
+    {"pattern": "cosmos-db", "zone": "C: per-region default", "region": "S: ordered single-write", "pitr": "C: 7/30-day backup", "immutable": "N: isolated backup", "authority": "S: automatic if multiregion", "endpoint": "C: account endpoint; test SDK"},
+    {"pattern": "postgresql", "zone": "C: zonal HA", "region": "C: geo backup default; N: replica", "pitr": "C: 35-day default", "immutable": "N: isolated backup", "authority": "N: regional restore runbook", "endpoint": "N: restore endpoint handoff"},
+    {"pattern": "service-bus", "zone": "C: Premium; service-managed AZ", "region": "N: data/metadata Geo-DR", "pitr": "N: message replay", "immutable": "N", "authority": "N: regional promotion runbook", "endpoint": "N: regional continuity"}
+  ],
   "questions": [
     {
       "id": "R01",
@@ -123,8 +171,8 @@
     {
       "id": "R02",
       "title": "Data loss and consistency",
-      "question": "Which contractual bound, service objective and measured data-loss result apply?",
-      "evidence": "Record scope, consistency, acknowledgment semantics, lag and exceptions. Mark unknown guarantees explicitly. A typical latency or SLA uptime percentage is not an end-to-end RPO."
+      "question": "Which component and end-to-end business-transaction data-loss bounds and measured results apply?",
+      "evidence": "Identify the app/database/queue commit boundary and all dependencies. Reconcile acknowledged transactions, outbox/inbox and replay to one consistent recovery point; do not infer combined RPO by taking the largest component RPO. Record consistency, lag, exceptions and drill evidence."
     },
     {
       "id": "R03",
@@ -142,7 +190,7 @@
       "id": "T02",
       "title": "Restore sequence",
       "question": "Which ordered steps restore the business transaction?",
-      "evidence": "Include data, identity/secret/certificate access, network/DNS, capacity, host/application delivery, validation and failback. Separate parallel work from critical-path elapsed time."
+      "evidence": "Include data, identity/secret/certificate access, network/DNS, capacity, delivery, validation and failback. Record actual post-failover redundancy, backup/retention health and reprotection, with owner, deadline and accepted residual risk. Measure the critical path, not a sum of parallel tasks."
     },
     {
       "id": "T03",
@@ -154,7 +202,7 @@
       "id": "T04",
       "title": "Detection and health",
       "question": "Which probe settings and platform limits contribute to recovery time?",
-      "evidence": "Record cadence, thresholds, warm-up/repair grace, replacement limits, application readiness, detection and declaration delays. Do not turn one timeout into an RTO guarantee."
+      "evidence": "Record cadence, thresholds, separate health-extension and automatic-repair grace periods, replacement limits, readiness and declaration delays. VMSS currently uses a 15-second interval, 3 probes, a default 600-second health grace and a distinct PT30M repair grace. None is an RTO guarantee."
     },
     {
       "id": "P01",
@@ -190,7 +238,7 @@
       "id": "F03",
       "title": "Downstream dependencies",
       "question": "Which additional infrastructure and owners must support recovery?",
-      "evidence": "Include secondary network/DNS, ingress/Cloudflare/Front Door/Traffic Manager as appropriate, registry/images, secrets, identities, monitoring, private runners and state access."
+      "evidence": "Name HCP Terraform organization/workspaces, output/state access, VCS/pipeline, recovery-region runner/private DNS/egress, identities, artifacts and approved break-glass fallback. Exercise recovery with the primary-region deployment path unavailable; record other network, ingress and monitoring dependencies."
     }
   ],
   "patterns": [
@@ -200,9 +248,10 @@
       "configured": "Creates or reuses identities, vaults and Standard StorageV2. New storage defaults to ZRS with blob versioning, change feed and 30-day soft delete. Optional blob PITR must be shorter than soft delete. Vaults enable purge protection.",
       "regional_options": "Geo storage types can replicate supported data asynchronously. Key Vault regional failover depends on Azure's supported geography and service decision. Separate vaults and content replication can support stricter regional targets.",
       "protection": "Blob PITR protects eligible block-blob changes only. Queue, table and file recovery require separate designs. No isolated immutable vault or WORM policy is provisioned.",
-      "endpoints": "Storage recovery can retain the account DNS name during account failover, but restored resources and vault alternatives require an endpoint/identity/DNS plan.",
+      "endpoints": "Storage recovery can retain account DNS, but restored resources/vault alternatives need an endpoint/identity/DNS plan. Customer-managed unplanned Storage failover leaves LRS until geo protection is re-enabled; planned failover retains geo redundancy but may change zonal coverage. Verify the actual post-failover profile.",
       "qualification": "Storage lag, restore and vault access tests. Backup isolation, required subresources and owner proof for reused resources.",
       "source_ids": [
+        "storage_failover",
         "storage",
         "storage_sync",
         "blob_restore",
@@ -302,10 +351,11 @@
       "configured": "Pinned gallery image/application versions, zonal instance placement, application health extension and automatic replacement. Externalized application state is required.",
       "regional_options": "Compose regional scale sets with external data replication, regional network capacity and an approved router. No cross-region VMSS failover is configured.",
       "protection": "Hosts are disposable in this profile. Image availability, configuration, credentials and external state must support rebuild. Persistent OS-disk backup is not the recovery strategy.",
-      "endpoints": "Regional/private origins and load balancers require explicit recovery routing. The repair policy includes a 30-minute grace period and does not promise outage RTO.",
+      "endpoints": "Regional/private origins and load balancers require explicit recovery routing. Health extension: 15-second interval, 3 probes and default 600-second grace; automatic repair: separate hardcoded PT30M grace. These are not additive outage-RTO promises.",
       "qualification": "EE owns certified images and packages. Test capacity, image distribution, application readiness, external state and rollback/failback.",
       "source_ids": [
-        "vmss"
+        "vmss",
+        "vmss_health"
       ],
       "code_references": [
         "patterns/vmss-application/main.tf"
@@ -390,7 +440,7 @@
     {
       "id": "postgresql",
       "title": "PostgreSQL Flexible Server",
-      "configured": "Private Entra-only General Purpose server, synchronous zonal HA with distinct zones, default 35-day backup retention and optional geo-redundant backups.",
+      "configured": "Private Entra-only General Purpose server, synchronous zonal HA with distinct zones, default 35-day backup retention and geo-redundant backups on by default (explicitly configurable).",
       "regional_options": "Geo-backup restore differs from a warm regional read replica. The pattern does not create cross-region replicas or coordinate promotion.",
       "protection": "PITR/geo-restore create recovery resources. Supported retention is 7-35 days in this profile. Re-establish HA, identity, grants and protection after restore.",
       "endpoints": "HA can preserve the server endpoint. Restores or separately promoted regional servers require a planned endpoint/connection handoff.",

@@ -1,4 +1,5 @@
 locals {
+  automatic_repairs = { enabled = true, gracePeriod = "PT30M", repairAction = "Replace" }
   release_names = {
     for key, release in var.releases : key => "${var.name}-${key}-${substr(sha256("${release.image_version_id}:${release.gallery_application_version_id}"), 0, 8)}"
   }
@@ -66,7 +67,7 @@ resource "azapi_resource" "scale_set" {
       zoneBalance              = true
       platformFaultDomainCount = 1
       upgradePolicy            = { mode = "Manual" }
-      automaticRepairsPolicy   = { enabled = true, gracePeriod = "PT30M", repairAction = "Replace" }
+      automaticRepairsPolicy   = local.automatic_repairs
       virtualMachineProfile = merge({
         osProfile = merge({
           computerNamePrefix = "appnode"

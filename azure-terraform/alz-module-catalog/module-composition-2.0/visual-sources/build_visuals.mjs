@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(here);
+const catalog=JSON.parse(await fs.readFile(path.join(root,"resiliency/catalog.json"),"utf8"));
 const require = process.env.RUNTIME_NODE_MODULES
   ? createRequire(path.join(process.env.RUNTIME_NODE_MODULES, "package.json"))
   : createRequire(import.meta.url);
@@ -131,7 +132,7 @@ function legend(y = 203) {
 function footer(source) {
   rect("footer-rule", 60, 1262, 1680, 2, "neutral", {fill: C.line, stroke: "none"});
   text("footer-sections", 60, 1280, 1680,
-    `Refined Word: ${scene.sections}    |    Code baseline 7211576    |    Reviewed 11 December 2026`, 18, C.muted);
+    `Refined Word: ${scene.sections}    |    Review baseline 99515d8 + corrections    |    Reviewed 12 December 2026`, 18, C.muted);
   text("footer-source", 60, 1310, 1680, source, 17, C.muted);
 }
 
@@ -150,7 +151,7 @@ box("existing", 1180, 270, 560, 200, "Existing resource owner", [
 ], "neutral");
 rect("app-state", 60, 575, 1080, 385, "managed", {fill: "#FAFCFB"});
 text("app-state-title", 84, 597, 1030, "Application infrastructure state / environment root", 28, C.green, true);
-text("app-state-version", 84, 638, 1020, "Pins an approved release; composes each selected capability once", 22, C.muted);
+text("app-state-version", 84, 638, 1020, "Named HCP workspace / pipeline owners; pins release and composes once", 22, C.muted);
 box("services", 84, 703, 310, 208, ["resource-services"], [
   "Selected identities and data", "Create OR reuse inputs", "New service endpoints",
 ], "managed", {titleSize: 25, size: 22});
@@ -257,8 +258,10 @@ rect("loss-window", 680, 1020, 650, 20, "design", {stroke:"none"});
 text("last-point", 410, 1088, 550, ["Last recoverable committed point", "Confirm seed / lag / backup evidence"], 23, C.green);
 text("outage", 1250, 1088, 430, ["Disruption", "Reconcile actual committed loss"], 23, C.red);
 text("risk-label", 760, 976, 580, "Potential loss window - no fixed bound asserted", 22, C.amber, true);
-text("rpo-warning", 60, 1193, 1680,
-  "Catalogue RPO/RTO guarantees remain unspecified and live recovery is unverified. A business-approved target is not a drill result.", 23, C.ink, true);
+text("rpo-warning", 60, 1170, 1680, [
+  "Reconcile acknowledged app + database + queue transactions at one consistent recovery point; no component-max shortcut.",
+  "Targets and measured results remain separate. Catalogue guarantees are unspecified and live recovery is unverified.",
+], 23, C.ink, true);
 footer("Sources: patterns/cosmos-db; private-storage-account; SQL/PostgreSQL patterns; Microsoft Storage redundancy. See evidence.json for exact source hashes.");
 
 // 04: Failback is shown outside the elapsed outage-recovery clock.
@@ -273,34 +276,36 @@ const recovery = [
   ["3  Recover data", "Data / service operator", "Check seed or clean point", "Restore grants / secrets"],
   ["4  Restore execution", "Platform + EE / app", "Network, capacity, artifact", "Readiness before consumers"],
   ["5  Route / validate", "App + network operators", "DNS / client reconnect", "Business + message checks"],
-  ["6  Fail back", "Operators + IaC owner", "Resync and reconcile", "Review operational drift"],
+  ["6  Reprotect / fail back", "Operators + IaC owner", "Check actual protection", "Reprotect; reconcile drift"],
 ];
 recovery.forEach((p,i) => {
   const x=60+i*283;
   box(`recover-${i}`,x,315,262,215,p[0],p.slice(1),i===5?"delivery":"managed",{titleSize:23,size:20,pad:15});
   if(i<5) edge(`recover-edge-${i}`,[[x+262,422],[x+283,422]],"",i===4?"design":"managed");
 });
-edge("failback-loop", [[1606,530],[1606,602],[757,602],[757,555]], "Resynchronization and deliberate IaC reconciliation; do not blindly apply the old topology", "delivery", {source:"recover-5",target:"recover-2",label:{x:740,y:628,w:990,size:21}});
+edge("failback-loop", [[1606,530],[1606,602],[757,602],[757,555]], "Verify actual redundancy and backup health; re-seed, re-protect and reconcile approved IaC", "delivery", {source:"recover-5",target:"recover-2",label:{x:740,y:628,w:990,size:21}});
 text("parallel-heading",60,699,1680,"PARALLEL PREREQUISITES   /   All must be usable from the recovery path",23,C.green,true);
 const prereqs=[
-  ["Network / DNS", "Private routes + endpoints", "Region-independent runners"],
+  ["Control plane / network", "HCP / pipeline / DR runner", "Private DNS, egress and state", "Failed-region path unavailable"],
   ["Identity / secrets", "RBAC + certificates + keys", "Propagation and access proof"],
   ["Artifacts / capacity", "Images, code and quotas", "Available in target region"],
   ["Data / consumers", "Seed, lag or restore point", "Correct activation order"],
   ["Signals / health", "Readiness + transaction", "Not merely a healthy host"],
 ];
-prereqs.forEach((p,i)=>box(`prereq-${i}`,60+i*340,752,320,150,p[0],p.slice(1),"neutral",{titleSize:24,size:20,pad:16}));
-box("stable-endpoints",60,955,805,167,"Existing logical endpoint",[
+prereqs.forEach((p,i)=>box(`prereq-${i}`,60+i*340,752,320,160,p[0],p.slice(1),"neutral",{titleSize:23,size:19,pad:16}));
+box("stable-endpoints",60,955,805,180,"Logical endpoint / resulting protection",[
   "Some configured services/listeners can retain a logical hostname.",
   "Verify SDK retry, DNS TTL, pools, identity and secondary readiness.",
+  "Unplanned customer Storage failover -> LRS; re-enable geo.",
 ],"optional",{titleSize:27,size:23});
-box("new-endpoints",905,955,835,167,"Restore or alternate regional host",[
+box("new-endpoints",905,955,835,180,"Restore or alternate regional host",[
   "A new database or app can require a different endpoint.",
   "Coordinate route/config changes with the sole approved writer.",
+  "Recheck HA, backup/retention, grants and monitoring.",
 ],"design",{titleSize:27,size:23});
 text("timing-warning",60,1170,1680,[
-  "Most host patterns do not create regional standby or a regional router. Design and qualify those dependencies explicitly.",
-  "Probe thresholds and repair grace periods are inputs to timing, not an application RTO promise.",
+  "VMSS: 15s / 3 probes; default health grace 600s; separate repair grace PT30M. These are not an application RTO.",
+  "After failover, re-protect or record a named owner, risk acceptance and deadline for the actual degraded posture.",
 ],23,C.ink,true);
 footer("Sources: refined Word Section 6; resiliency/catalog.json; function/web/VMSS implementations. Service-specific endpoint behavior must be qualified.");
 
@@ -356,25 +361,29 @@ footer("Sources: private-storage-account; SQL/PostgreSQL/Cosmos/Service Bus patt
 
 // 06: No invented currency, multiplier or universal DR tier is shown.
 header("06", "resiliency-cost-acceptance", "Choose the recovery design, then price and qualify it",
-  "These are design dimensions, not three universal SKU switches or pre-certified business tiers.", "4.2 F01-F03, 5.0, 7.0-7.1");
+  "Proposed criticality profiles: example planning targets, not approved Compeer policy, guarantees or defaults.", "1.1, 4.2 F01-F03, 5.0.1, 7.0-7.2");
 legend();
-box("baseline",60,280,520,395,"Regional catalogue baseline",[
-  "Selected app host and data dependencies", "Private connectivity, identity and telemetry",
-  "Zonal / retention controls vary by pattern", "Reused resources keep existing settings/owners",
-],"managed",{titleSize:28,size:23});
-box("regional-dr",640,280,520,395,"Selected regional recovery design",[
-  "Secondary hosts + capacity + regional network", "Data seed / replication or restore capability",
-  "Ingress / private routing + artifact access", "Cosmos / geo Storage selections are supported",
-],"design",{titleSize:27,size:22});
-box("cyber-design",1220,280,520,395,"Cyber recovery is an added dimension",[
-  "Workload-supported backup isolation", "Separate authorization and recovery keys",
-  "Retention / immutable protection as approved", "Clean-room restore + security validation",
-],"design",{titleSize:26,size:23});
-text("add-regional",594,450,42,"+",32,C.amber,true);
-text("add-cyber",1174,450,42,"+",32,C.amber,true);
-text("baseline-mark",84,580,475,["Configured controls are not recovery certification.","One region does not establish app RPO/RTO."],21,C.green,true,{parent:"baseline"});
-text("regional-mark",664,580,475,["Regional orchestration is not provisioned.","Select and test topology + client behavior."],21,C.amber,true,{parent:"regional-dr"});
-text("cyber-mark",1244,580,475,["Can augment either regional design.","Replication does not replace clean-data recovery."],21,C.amber,true,{parent:"cyber-design"});
+function duration(seconds) {
+  if(seconds === 0)return "zero";
+  return seconds < 3600 ? `<=${seconds/60} min` : `<=${seconds/3600} hour${seconds===3600?"":"s"}`;
+}
+const tierLabels = catalog.criticality_tiers.map((tier,i)=>[
+  `T${i}  ${tier.label}`, `RTO ${duration(tier.illustrative_rto_seconds)} / RPO ${duration(tier.illustrative_rpo_seconds)}`,
+  tier.mandatory_question_ids.length===13 ? "All 13 questions mandatory" : `${tier.mandatory_question_ids.length} mandatory; others conditional`,
+]);
+tierLabels.forEach((p,i)=>box(`tier-${i}`,60+i*425,280,405,170,p[0],p.slice(1),"optional",{titleSize:24,size:21,pad:17}));
+text("tier-note",60,470,1680,"Business impact analysis approves actual targets. All 13 need a disposition; mandatory N/A needs approval, not compulsory replication.",22,C.ink,true);
+box("baseline",60,535,520,150,"Regional baseline",[
+  "Selected host, data, private network and telemetry", "Service-specific zonal and retention controls",
+],"managed",{titleSize:27,size:21});
+box("regional-dr",640,535,520,150,"Selected regional recovery",[
+  "Secondary data/hosts, routing and capacity", "Most orchestration is not provisioned here",
+],"design",{titleSize:27,size:21});
+box("cyber-design",1220,535,520,150,"Independent cyber recovery",[
+  "Isolated protection + clean-room restore", "Can augment either regional design",
+],"design",{titleSize:27,size:21});
+text("add-regional",594,585,42,"+",32,C.amber,true);
+text("add-cyber",1174,585,42,"+",32,C.amber,true);
 text("bom-title",60,723,1680,"BUILD A WORKLOAD BILL OF MATERIALS - NO UNIVERSAL 2x OR 2.5x MULTIPLIER",25,C.ink,true);
 const terms=[
   ["Primary + secondary", "SKU, region, units, licenses"], ["Transfer + routing", "Replication, egress, DNS/edge"],
@@ -443,13 +452,14 @@ const sourceFiles=[
   "modules/private-storage-account/main.tf", "patterns/cosmos-db/main.tf", "patterns/cosmos-db/variables.tf",
   "patterns/azure-sql/main.tf", "patterns/azure-sql/variables.tf", "patterns/postgresql/main.tf", "patterns/postgresql/variables.tf",
   "patterns/service-bus/main.tf", "patterns/service-bus/variables.tf",
+  "patterns/vmss-application/main.tf", "patterns/vmss-application/variables.tf", "patterns/vmss-application/outputs.tf",
+  "scripts/assess_resiliency.py", "scripts/test_assess_resiliency.py", "resiliency/README.md", "resiliency/review-corrections.md",
 ];
 const sources=[];
 for(const relative of sourceFiles) {
   const bytes=await fs.readFile(path.join(root,relative));
   sources.push({path:relative,sha256:createHash("sha256").update(bytes).digest("hex")});
 }
-const catalog=JSON.parse(await fs.readFile(path.join(root,"resiliency/catalog.json"),"utf8"));
 if(catalog.patterns.length!==11 || catalog.patterns.some(p=>p.live_recovery_verified || p.rto_guarantee_seconds!==null || p.rpo_guarantee_seconds!==null)) {
   throw new Error("Catalogue qualification changed; review diagram claims before rebuilding.");
 }
@@ -490,9 +500,9 @@ for(const s of drawings) {
 await fs.writeFile(path.join(root,"Compeer-Module-2.0-Resiliency-Visuals.drawio"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="app.diagrams.net" agent="Compeer diagram source" version="24.7.17" type="device" compressed="false">${drawings.map(drawioPage).join("\n")}</mxfile>\n`);
 await fs.writeFile(path.join(here,"evidence.json"),JSON.stringify({
-  schema_version:"1.0",reviewed_on:"2026-12-11",code_baseline:"7211576d9e4187e1bee7eea5a0b3ab9b43264ff5",
+  schema_version:"1.0",reviewed_on:"2026-12-12",code_baseline:"99515d8c59528b4752a3ca1f6770a6806f10f284 plus enterprise review corrections; exact content hashes below",
   scope:"Visual explanation of configured module interfaces and proposed operating boundaries; not live recovery or owner acceptance proof.",
-  document_changed:true,document_edit_scope:"Opening sentence proofread; supplied formatting and technical content preserved.",source_files:sources,
+  document_changed:true,document_edit_scope:"Enterprise corrections, tiers, capability matrix, transaction RPO, reprotection and control-plane evidence; supplied format preserved.",source_files:sources,
   diagrams:drawings.map(s=>({number:s.number,title:s.title,word_sections:s.sections,png:`Resiliency-${s.number}-${s.id}.png`,svg:`visual-sources/Resiliency-${s.number}-${s.id}.svg`,elements:s.items.length})),
   external_sources:[
     {title:"HashiCorp module composition",url:"https://developer.hashicorp.com/terraform/language/modules/develop/composition"},

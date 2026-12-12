@@ -8,6 +8,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 CATALOG = BASE / "resiliency/catalog.json"
+RECORD_VERSION = "1.1.0"
 
 
 def load_catalog():
@@ -34,15 +35,25 @@ def load_catalog():
         assert pattern["rpo_guarantee_seconds"] is None
         assert all(s in catalog["sources"] for s in pattern["source_ids"])
         assert all((BASE / p).exists() for p in pattern["code_references"])
+    questions = {q["id"] for q in catalog["questions"]}
+    assert {t["id"] for t in catalog["criticality_tiers"]} == {
+        "tier-0", "tier-1", "tier-2", "tier-3"
+    }
+    for tier in catalog["criticality_tiers"]:
+        assert set(tier["mandatory_question_ids"]) <= questions
+    assert {p["id"] for p in catalog["patterns"]} == {
+        row["pattern"] for row in catalog["capability_matrix"]
+    }
     return catalog
 
 
 def template(catalog):
     return {
-        "schema_version": "1.0.0",
+        "schema_version": RECORD_VERSION,
         "workload": "",
         "environment": "",
         "business_tier": "",
+        "tier_selection": {"rationale": "", "approved_by": "", "approval_reference": ""},
         "approved_targets": {
             "rto_seconds": None,
             "rpo_seconds": None,
@@ -51,10 +62,22 @@ def template(catalog):
         },
         "failure_scopes": ["zone", "region", "data_corruption"],
         "failback_runbook_reference": "",
-        "recovery_control_plane_reference": "",
+        "recovery_control_plane": {
+            field: "" for field in (
+                "hcp_terraform_reference", "pipeline_reference", "runner_and_network_reference",
+                "state_and_artifact_access_reference", "identity_and_break_glass_reference",
+                "outage_fallback_reference", "failed_region_unavailable_test_reference", "owner",
+            )
+        },
+        "transaction_recovery": {
+            "business_transaction": "", "component_ids": [],
+            "external_dependency_services": [], "commit_and_reconciliation_reference": "",
+            "evidence_reference": "", "owner": "",
+        },
         "security_review_reference": "",
         "components": [
             {
+                "id": "component-1",
                 "pattern": "resource-services",
                 "owner": "",
                 "sku": "",
@@ -66,13 +89,25 @@ def template(catalog):
                         "answer": "",
                         "evidence_reference": "",
                         "owner": "",
+                        "not_applicable_approval_reference": "",
                     }
                     for q in catalog["questions"]
                 },
             }
         ],
         "external_dependencies": [],
-        "recovery_tests": [],
+        "recovery_tests": [
+            {
+                "scope": scope, "rto_seconds": None, "rpo_seconds": None,
+                "report_reference": "", "transaction_evidence_reference": "",
+                "tested_on": "", "failback_verified": False,
+                "post_failover_protection": {
+                    "actual_redundancy": "", "backup_and_retention_state": "",
+                    "reprotection_status": "open", "reprotection_reference": "", "owner": "",
+                    "risk_acceptance_reference": "", "reprotection_due_on": "",
+                },
+            } for scope in ("zone", "region", "data_corruption")
+        ],
     }
 
 
@@ -107,16 +142,31 @@ def assess(record, catalog):
             "issues": ["Record must be an object"],
             "live_verification_performed_by_tool": False,
         }
-    require(record.get("schema_version") == "1.0.0", "Unsupported schema_version")
+    require(
+        record.get("schema_version") == RECORD_VERSION,
+        f"Review record requires schema_version {RECORD_VERSION}; migrate older records using --template",
+    )
     for field in (
         "workload",
         "environment",
         "business_tier",
         "failback_runbook_reference",
-        "recovery_control_plane_reference",
         "security_review_reference",
     ):
         require(populated(record.get(field)), f"Missing {field}")
+    tiers = {tier["id"]: tier for tier in catalog["criticality_tiers"]}
+    tier_id = record.get("business_tier")
+    selected_tier = tiers.get(tier_id) if isinstance(tier_id, str) else None
+    require(selected_tier is not None, "business_tier must name tier-0, tier-1, tier-2 or tier-3")
+    mandatory = set(selected_tier["mandatory_question_ids"]) if selected_tier else set()
+    tier_selection = record.get("tier_selection")
+    tier_selection = tier_selection if isinstance(tier_selection, dict) else {}
+    for field in ("rationale", "approved_by", "approval_reference"):
+        require(populated(tier_selection.get(field)), f"Missing tier_selection.{field}")
+    control = record.get("recovery_control_plane")
+    control = control if isinstance(control, dict) else {}
+    for field in template(catalog)["recovery_control_plane"]:
+        require(populated(control.get(field)), f"Missing recovery_control_plane.{field}")
     targets = record.get("approved_targets")
     targets = targets if isinstance(targets, dict) else {}
     for field, minimum in (("rto_seconds", 1), ("rpo_seconds", 0)):
@@ -138,11 +188,16 @@ def assess(record, catalog):
     components = components if isinstance(components, list) else []
     require(bool(components), "At least one assessed component is required")
     patterns = {p["id"] for p in catalog["patterns"]}
+    component_ids = []
     for index, component in enumerate(components):
         label = f"components[{index}]"
         if not isinstance(component, dict):
             issues.append(f"{label} must be an object")
             continue
+        component_id = component.get("id")
+        require(populated(component_id), f"{label}: missing id")
+        if populated(component_id):
+            component_ids.append(component_id)
         pattern = component.get("pattern")
         require(
             isinstance(pattern, str) and pattern in patterns,
@@ -162,6 +217,12 @@ def assess(record, catalog):
             )
             for field in ("answer", "evidence_reference", "owner"):
                 require(populated(answer.get(field)), f"{label}.{key}: missing {field}")
+            if key in mandatory and answer.get("status") == "not_applicable":
+                require(
+                    populated(answer.get("not_applicable_approval_reference")),
+                    f"{label}.{key}: mandatory-question N/A needs an approval reference",
+                )
+    require(len(set(component_ids)) == len(component_ids), "Component IDs must be unique")
     external = record.get("external_dependencies")
     require(
         isinstance(external, list), "external_dependencies must be an explicit list"
@@ -173,6 +234,26 @@ def assess(record, catalog):
                 populated(dependency.get(field)),
                 f"external_dependencies[{index}]: missing {field}",
             )
+    transaction = record.get("transaction_recovery")
+    transaction = transaction if isinstance(transaction, dict) else {}
+    for field in ("business_transaction", "commit_and_reconciliation_reference", "evidence_reference", "owner"):
+        require(populated(transaction.get(field)), f"Missing transaction_recovery.{field}")
+    transaction_ids = transaction.get("component_ids")
+    require(
+        isinstance(transaction_ids, list) and bool(transaction_ids)
+        and all(populated(value) for value in transaction_ids)
+        and len(set(value for value in transaction_ids if isinstance(value, str))) == len(transaction_ids)
+        and set(value for value in transaction_ids if isinstance(value, str)) == set(component_ids),
+        "transaction_recovery.component_ids must account for all assessed components once",
+    )
+    services = transaction.get("external_dependency_services")
+    external_services = [d.get("service") for d in external if isinstance(d, dict)] if isinstance(external, list) else []
+    require(
+        isinstance(services, list) and all(populated(value) for value in services)
+        and len(set(value for value in services if isinstance(value, str))) == len(services)
+        and set(value for value in services if isinstance(value, str)) == {value for value in external_services if populated(value)},
+        "transaction_recovery.external_dependency_services must account for all external dependencies",
+    )
     tests = record.get("recovery_tests")
     tests = tests if isinstance(tests, list) else []
     for scope in scopes:
@@ -185,6 +266,7 @@ def assess(record, catalog):
                 populated(test.get("report_reference")),
                 f"{scope}: missing drill report",
             )
+            require(populated(test.get("transaction_evidence_reference")), f"{scope}: missing end-to-end transaction evidence")
             require(
                 iso_date(test.get("tested_on")),
                 f"{scope}: drill date must be YYYY-MM-DD",
@@ -200,10 +282,23 @@ def assess(record, catalog):
                         measured <= target,
                         f"{scope}: measured {field} exceeds approved target",
                     )
+            protection = test.get("post_failover_protection")
+            protection = protection if isinstance(protection, dict) else {}
+            for field in ("actual_redundancy", "backup_and_retention_state", "reprotection_reference", "owner"):
+                require(populated(protection.get(field)), f"{scope}: missing post_failover_protection.{field}")
+            status = protection.get("reprotection_status")
+            require(status in ("restored", "accepted_degraded"), f"{scope}: post-failover protection unresolved")
+            if status == "accepted_degraded":
+                require(populated(protection.get("risk_acceptance_reference")), f"{scope}: degraded protection needs risk acceptance")
+                due = protection.get("reprotection_due_on")
+                require(iso_date(due), f"{scope}: degraded protection needs a reprotection deadline")
+                if iso_date(due) and iso_date(test.get("tested_on")):
+                    require(due >= test["tested_on"], f"{scope}: reprotection deadline precedes drill")
     return {
         "record_status": "incomplete" if issues else "complete_for_human_review",
         "issues": issues,
         "live_verification_performed_by_tool": False,
+        "tier_policy_status": "Proposed profiles; illustrative planning bands are not enforced as approved policy or guarantees.",
         "limitation": "Evidence references and recorded measurements require human verification; this is not production certification.",
     }
 

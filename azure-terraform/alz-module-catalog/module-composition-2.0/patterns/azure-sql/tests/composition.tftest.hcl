@@ -59,6 +59,21 @@ mock_provider "azurerm" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.ServiceBus/namespaces/example/topics/events/subscriptions/app" }
   }
 }
+
+run "reject_basic_with_default_35_day_retention" {
+  command = plan
+  variables { databases = { main = { name = "example-db", sku_name = "Basic" } } }
+  expect_failures = [var.databases]
+}
+run "basic_supports_seven_day_retention" {
+  command = plan
+  variables { databases = { main = { name = "example-db", sku_name = "Basic", retention_days = 7 } } }
+}
+run "reject_fractional_retention" {
+  command = plan
+  variables { databases = { main = { name = "example-db", retention_days = 7.5 } } }
+  expect_failures = [var.databases]
+}
 variables {
   location            = "centralus"
   resource_group_name = "example"

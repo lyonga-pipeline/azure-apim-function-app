@@ -11,6 +11,7 @@ The engineering ticket's 13 questions are appropriate. Use the refined questions
 - `storage_data_protection` reports configured controls for created accounts only. It explicitly reports no isolated immutable backup and no live restore test.
 - Web App rejects zonal plans with fewer than two workers and rejects health-check eviction outside the supported 2-10 range. Health checks still require a meaningful application readiness path.
 - Cosmos DB rejects a mismatch between the primary location and the first ordered region, and duplicate regional aliases after normalization.
+- SQL short-term retention must be integral; Basic is limited to 1-7 days rather than the general 1-35 range. Selecting Basic with the default 35 days is rejected rather than silently changing the requested retention.
 - Self-service passes the new storage input only for an approved immutable release marked `resiliency-v1`. Earlier base and `application-insights-v1` snapshots are frozen. Publish and qualify the new module release before enabling that revision in the client profile. No registry release or live profile is changed by these edits.
 
 Example for an existing **create-mode** storage entry with its blob private endpoint already declared:
@@ -52,7 +53,7 @@ For each component, record topology and failure scope (instance, zone, region, c
 
 Recovery sequence: detect and declare, authorize/fence, confirm secondary seeding and lag or select a clean restore point, recover data and identity/secret access, verify regional network/DNS/capacity, deploy hosts/artifacts, activate consumers, cut over traffic, validate business transactions and reconcile messages. Rehearse failback separately. Steps can run in parallel, but measure elapsed critical-path time from the agreed incident start to transaction recovery.
 
-Health probes require meaningful readiness, intervals, thresholds, timeouts, retries and client/DNS cache behavior. App Service checks run on service-defined intervals; the pattern's 2-10 eviction range is not a regional RTO. VMSS currently uses a 30-minute repair grace period. AKS/Container Apps probes cannot prove that external state is recoverable.
+Health probes require meaningful readiness, intervals, thresholds, timeouts, retries and client/DNS cache behavior. App Service checks run on service-defined intervals; the pattern's 2-10 eviction range is not a regional RTO. VMSS has a 15-second probe interval, 3 consecutive probes, a default **600-second application-health grace**, and a separate hardcoded **PT30M automatic-repair grace**. `recovery_configuration` reports both without changing defaults. Do not add these timers to claim an outage RTO. AKS/Container Apps probes cannot prove that external state is recoverable.
 
 SQL failover-group listeners can preserve endpoint names when a group is actually configured; this pattern does not create one. PostgreSQL geo-restore creates a new server and requires endpoint/identity handoff. Cosmos clients need supported SDK region preferences and retry/consistency behavior. APIM, Functions, Web Apps, AKS, Container Apps and VMSS require an explicit routing and data strategy for regional recovery.
 
@@ -66,12 +67,39 @@ Estimate cost from quantities and current contracted rates: primary compute/data
 
 ## Offline evidence record
 
+### Criticality profiles and proportionate evidence
+
+The four profiles in `catalog.json` are **proposals and illustrative planning targets**, not approved Compeer policy, guarantees or infrastructure defaults. Business impact analysis and the business owner select the actual targets and approve the classification. A tier does not automatically enable replication, change SKUs, write Azure tags or authorize added cost. A zero-RPO target can require capabilities this catalogue does not expose.
+
+| Profile | Example use | Illustrative RTO / RPO upper target | Mandatory questions |
+| --- | --- | --- | --- |
+| tier-0 | Mission-critical transaction | 15 minutes / zero committed-transaction loss | All 13 |
+| tier-1 | Business-critical production | 1 hour / 15 minutes | All 13 |
+| tier-2 | Standard recoverable service | 24 hours / 4 hours | R02, T01-T03, P01-P02, F01-F03 |
+| tier-3 | Noncritical / reproducible development | 72 hours / 24 hours | R02, T02, P01-P02, F02-F03 |
+
+Every question needs a disposition. Mandatory means a substantive answer or an explicit approved applicability exception, not a mandatory multi-region deployment. Other questions are conditional on the selected capability and failure scope: concise N/A with a reason, owner and evidence is enough when not applicable. Mandatory N/A additionally requires `not_applicable_approval_reference`. This prevents scratch data from inheriting a tier-0 replication design while preserving an accountable decision. Security requirements and applicable legal retention are not waived by tier.
+
+### Transaction consistency and post-failover protection
+
+R02 also asks: **After recovery of the app, database and queue, which acknowledged business transactions are still complete and consistent?** Record the commit boundary, checkpoints, transactional outbox/inbox, deduplication and reconciliation evidence. Do not calculate combined RPO by simply choosing the largest component RPO. Drill measurements refer to the agreed end-to-end transaction, not independently healthy services.
+
+T02 must inventory the **actual** post-failover redundancy, retention, backup health and replication lag before normal risk posture is declared restored. Customer-managed unplanned Storage failover leaves LRS until geo protection is re-enabled; planned failover retains geo redundancy but can change zonal coverage. PostgreSQL geo backups are **on by default** here but remain configurable; geo restore and HA/identity/grants/protection must be rechecked. These service-specific effects are not a generic safe Terraform apply. See [Microsoft Storage failover](https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance) and [PostgreSQL backup/restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore).
+
+Record reprotection as `restored` with evidence, or `accepted_degraded` with a named owner, risk-acceptance reference and deadline. The latter permits human review of an exception, not production certification. Reviewers must confirm approvals remain valid and escalate overdue reprotection.
+
+### Deployment-path survivability
+
+F03 explicitly covers HCP Terraform organization/workspaces, scoped outputs/state access, VCS and pipeline, recovery-region/private runner network/DNS/egress, artifacts/providers, workload identity and break-glass access. Exercise the path with primary-region runners and their network/dependencies unavailable. Also plan for HCP/VCS/pipeline unavailability: pre-approved service API/restore runbooks may be the incident path, followed by state reconciliation when the control plane returns. Do not copy state secrets to an unmanaged location or assume SaaS availability because compute is in another region. A reference to an untested runbook is not control-plane recovery proof.
+
 ```sh
 python3 scripts/assess_resiliency.py --template > /tmp/workload-review.json
 python3 scripts/assess_resiliency.py /tmp/workload-review.json
 ```
 
-The template deliberately starts incomplete. Fill all 13 questions for every selected pattern, with owners and evidence links. `not_applicable` still requires a reason and evidence. Declare external dependencies explicitly, including Event Grid if used. Record approved targets and drills for every named failure scope, including failback. A drill exceeding a target fails the record check.
+Review records now use **schema 1.1.0**. Migrate older 1.0.0 records with the new template; they no longer qualify as complete without the added evidence. This is an assessment-record change, not a Terraform input/schema or frozen self-service snapshot change.
+
+The template deliberately starts incomplete. Fill all 13 dispositions for every selected pattern according to the chosen profile. `tier_selection` records rationale/approval. Give components stable IDs; `transaction_recovery` accounts for every assessed component and external dependency and links the commit/reconciliation evidence. `recovery_control_plane` records the HCP/pipeline/runner/access/fallback exercise. Each `recovery_tests` entry includes transaction evidence, measured end-to-end RPO/RTO, failback and `post_failover_protection`. Remove scopes only with an explicit reviewed applicability decision. A drill exceeding an approved target fails the record check. Illustrative tier targets are not enforced as policy or copied into approved targets.
 
 Exit 0 means `complete_for_human_review`, **not production-ready**. The tool never connects to Azure, fetches reports, verifies approvals or certifies measurements. A reviewer must validate provenance, dates, scenario realism, data-loss accounting and test results. Unknown dependencies cannot be discovered by this offline linter.
 

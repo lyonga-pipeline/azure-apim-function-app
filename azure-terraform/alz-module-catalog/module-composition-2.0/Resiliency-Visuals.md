@@ -1,8 +1,10 @@
 # Resiliency Visual Companion
 
 Companion to `Compeer-Module-2.0-Resiliency-Design-refined.docx`. The refined
-document's section order and format are retained. Only the opening sentence was
-proofread before publication; no technical content was changed. The PNGs explain the design and do not replace
+document's section order and format are retained. The December 12 review adds
+proposed criticality profiles, the one-page capability matrix, end-to-end RPO,
+reprotection and HCP/pipeline survivability evidence, and corrects VMSS timing
+and the PostgreSQL geo-backup default. The PNGs explain the design and do not replace
 the detailed service inventory, required evidence or release gates in the Word
 document.
 
@@ -13,9 +15,9 @@ document.
 | [01 Enterprise overview](Resiliency-01-enterprise-overview.png) | 1.0 and 2.0 | Platform, application infrastructure, delivery and incident-operation boundaries. |
 | [02 Composition and lifecycle](Resiliency-02-composition-lifecycle.png) | 2.0 and 3.0 | Concrete Function stack, create/reuse boundaries, endpoint ownership and controlled lifecycle. |
 | [03 Replication and RPO](Resiliency-03-replication-rpo.png) | 4.1 R01-R03 and 5.2 | Cosmos regional data, Storage geo selections, database restore and the recoverable-data timeline. |
-| [04 Outage recovery and RTO](Resiliency-04-outage-recovery-rto.png) | 4.1 T01-T04 and 6.0 | Recovery sequence, parallel prerequisites, endpoint handoff and controlled failback. |
+| [04 Outage recovery and RTO](Resiliency-04-outage-recovery-rto.png) | 4.1 T01-T04 and 6.0-6.2 | Recovery sequence, HCP/pipeline prerequisites, endpoint handoff, actual resulting protection and controlled failback. |
 | [05 Data and message protection](Resiliency-05-data-message-protection.png) | 4.2 P01-P03 and 6.0 | Clean-data recovery, separate backup security, Service Bus replay and the Event Grid scope boundary. |
-| [06 Design, cost and acceptance](Resiliency-06-resiliency-cost-acceptance.png) | 4.2 F01-F03 and 7.0 | Regional/cyber design dimensions, workload bill of materials, cost comparison and accountable acceptance. |
+| [06 Design, cost and acceptance](Resiliency-06-resiliency-cost-acceptance.png) | 1.1, 4.2 F01-F03 and 7.0-7.2 | Proposed tier examples and proportionate evidence, regional/cyber design, cost comparison and acceptance. |
 
 Each PNG is 2700 x 2040 pixels, with a white background and lossless palette
 compression. Upload the original PNG to Confluence and retain full-resolution

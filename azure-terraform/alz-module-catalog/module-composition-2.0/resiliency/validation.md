@@ -47,3 +47,46 @@ Follow-up baseline: `1bcb5a38255214c59384b78270493ebbba29ce2d`. The suite increa
 New outputs are additive and nonsecret. Pattern input schemas and frozen self-service snapshots are unchanged. Function-stack adds a defaulted host-role-writer input and intentionally rejects conflicting/incomplete private host compositions. No Azure resource is moved or adopted; the new local contract guard uses Terraform's built-in data resource only.
 
 The follow-up Checkov scan again reports 75 passed, 24 failed, no parsing errors and no new failed check/resource/path identities. No new suppression was added. External ownership approvals, DNS/IAM connectivity and runtime propagation still require live evidence. The [composition guide](../composition-and-lifecycle.md) records screenshot alignment, all 11 lifecycle boundaries and producer/consumer handoff requirements.
+
+## Enterprise review follow-up - December 12, 2026
+
+Baseline: `99515d8c59528b4752a3ca1f6770a6806f10f284`. The review's claim that the
+publication directory was untracked was outdated; that commit contains the
+refined Word, PNGs and editable sources.
+
+| Check | Current result | Scope |
+| --- | --- | --- |
+| Full `scripts/verify.sh` | **153 Terraform mock tests passed**, 0 failed | All modules/patterns/roots/stacks from the existing suite; one added VMSS override run and three SQL retention runs |
+| Assessment unit tests | **27 passed** | Tier/mandatory-N/A rules, schema migration, transaction inventory/evidence, HCP/pipeline fallback fields and reprotection exceptions |
+| `terraform fmt -check -recursive` | Passed | Entire 2.0 directory |
+| Editable visual validation | Passed | Six PNG/SVG pairs, six native drawio pages, source hashes, editable text parity, dimensions/nonblank pixels and required Word sections |
+| Refined Word render | Passed | Supplied format retained, proposed tier table, one-page all-pattern matrix, corrections and added recovery sections |
+| `git diff --check` | Passed | Scoped whitespace check |
+
+The Terraform suite ran in an isolated temporary copy with a read-only local
+provider mirror (AzureRM 4.81.0, AzAPI 2.14.0). No backend authentication, live
+plan/apply or resource operation was performed. Existing provider locks and
+frozen self-service schemas are not changed. The VMSS output reports the
+existing timers; the SQL validation rejects invalid Basic/fractional retention
+without changing the General Purpose/35-day default.
+
+### Paired security scan
+
+The currently installed scanner is **Checkov 3.2.500**, not the historical
+3.3.8. The full temporary 2.0 directory, Terraform framework, local modules and
+external downloads disabled reports **73 passed, 17 failed, 0 skipped, 0 parsing
+errors**. An isolated `git archive` of baseline `99515d8` scanned with the exact
+same command/version reports the same counts and failed check/resource/file/
+calling-file identities. No new failures or suppressions were introduced.
+
+```sh
+checkov -d <isolated-module-composition-2.0> --framework terraform \
+  --download-external-modules false --output json --compact --quiet
+```
+
+Do **not** interpret 17 versus the historical 24 as remediation: scanner
+versions have different coverage. Both baselines retain unresolved findings and
+are not green. Security must remediate or approve evidence-backed dispositions.
+All live deployment/recovery, HCP outage exercise, business tier approval and
+release gates above remain open. The assessment's `complete_for_human_review`
+status is not live certification or approval of a degraded protection posture.

@@ -66,7 +66,14 @@ def main():
     doc = ROOT / "Compeer-Module-2.0-Resiliency-Design-refined.docx"
     with ZipFile(doc) as package:
         require(package.testzip() is None, "Refined document ZIP integrity failed")
-    require(evidence["document_edit_scope"] == "Opening sentence proofread; supplied formatting and technical content preserved.", "Unexpected document-edit scope")
+    require(evidence["document_edit_scope"] == "Enterprise corrections, tiers, capability matrix, transaction RPO, reprotection and control-plane evidence; supplied format preserved.", "Unexpected document-edit scope")
+    require([len(t["mandatory_question_ids"]) for t in catalogue["criticality_tiers"]] == [13, 13, 9, 6], "Tier evidence mapping changed")
+    require({r["pattern"] for r in catalogue["capability_matrix"]} == {p["id"] for p in catalogue["patterns"]}, "Incomplete capability matrix")
+    with ZipFile(doc) as package:
+        document = ET.fromstring(package.read("word/document.xml"))
+        text = " ".join(document.itertext())
+        for phrase in ("1.1 Criticality", "5.0.1 One-page", "6.1 Post-failover", "6.2 Deployment", "7.2 Review evidence", "600-second", "PT30M", "on by default", "HCP Terraform"):
+            require(phrase in text, f"Missing Word review correction: {phrase}")
     require(image_bytes < 6_000_000, "Publication PNGs exceed the lightweight budget")
     print(f"PASS source hashes ({len(evidence['source_files'])}), 11-pattern scope, documented proofreading scope")
     print(f"PASS six PNGs total {image_bytes:,} bytes; no runtime dependencies bundled")

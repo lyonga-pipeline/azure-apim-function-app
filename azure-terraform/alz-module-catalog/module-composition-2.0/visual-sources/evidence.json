@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "reviewed_on": "2026-12-11",
-  "code_baseline": "7211576d9e4187e1bee7eea5a0b3ab9b43264ff5",
+  "reviewed_on": "2026-12-12",
+  "code_baseline": "99515d8c59528b4752a3ca1f6770a6806f10f284 plus enterprise review corrections; exact content hashes below",
   "scope": "Visual explanation of configured module interfaces and proposed operating boundaries; not live recovery or owner acceptance proof.",
   "document_changed": true,
-  "document_edit_scope": "Opening sentence proofread; supplied formatting and technical content preserved.",
+  "document_edit_scope": "Enterprise corrections, tiers, capability matrix, transaction RPO, reprotection and control-plane evidence; supplied format preserved.",
   "source_files": [
     {
       "path": "Compeer-Module-2.0-Resiliency-Design-refined.docx",
-      "sha256": "71bf768e394f08fe4e6ca74a42ed086b8f659d343c15635c46d78687e9e2fe5c"
+      "sha256": "4e4872000e119b0abc58df79df5492d5cc0993a0fc1363356d0e312ac06a44b0"
     },
     {
       "path": "composition-and-lifecycle.md",
@@ -20,7 +20,7 @@
     },
     {
       "path": "resiliency/catalog.json",
-      "sha256": "ccc619fa392f02f40b06d262c988deda2c4174a732c8c4172ac28c2999fa04ee"
+      "sha256": "aa8efab1fed539872f9a31d940c92583da9010159a5bf45e57ca8fe94dfdb0ae"
     },
     {
       "path": "implementations/function-stack/main.tf",
@@ -68,7 +68,7 @@
     },
     {
       "path": "patterns/azure-sql/variables.tf",
-      "sha256": "ffadaf0b538c1294fa3472e688a6feae63d350eed8943c60f600972235f3cd2b"
+      "sha256": "6bae478c5f5e718d175b79b07c2d86294a1e83b7110fed1096e878cfce6520a1"
     },
     {
       "path": "patterns/postgresql/main.tf",
@@ -85,6 +85,34 @@
     {
       "path": "patterns/service-bus/variables.tf",
       "sha256": "11cf152fa93c02275d680a5a86a3502b83fb240174bdaee4fab4c86c4082e541"
+    },
+    {
+      "path": "patterns/vmss-application/main.tf",
+      "sha256": "51fd75fc9931a626d4e2f46f71c5fc110178cdb30147dae42377c4dc1adfc578"
+    },
+    {
+      "path": "patterns/vmss-application/variables.tf",
+      "sha256": "161da5c6233d34e8994da158e558b17c91d8c233b2d33054c876045dba7a793b"
+    },
+    {
+      "path": "patterns/vmss-application/outputs.tf",
+      "sha256": "aff5f912f491efb37fcbf51458347b5e0a9f931f8bab333f8cab7e5f1e119a77"
+    },
+    {
+      "path": "scripts/assess_resiliency.py",
+      "sha256": "dba5b1a45518368bbc7621885281a87dd70a1763b07ee639a4eee27362168e2b"
+    },
+    {
+      "path": "scripts/test_assess_resiliency.py",
+      "sha256": "4d5a4e7a57e3226e7ad6d0031ccfd881d42e691ca7fb48f6d7ec20c6e0b5433d"
+    },
+    {
+      "path": "resiliency/README.md",
+      "sha256": "e024db51fb312263c5cdd5d9b359661f407fa39dbd11e3883a0e46f59dfac361"
+    },
+    {
+      "path": "resiliency/review-corrections.md",
+      "sha256": "e00d5bb5ce6e902ea5f309cb1af88bd9ea987b7ec9e3c43a78b36547c8e54a37"
     }
   ],
   "diagrams": [
@@ -131,10 +159,10 @@
     {
       "number": "06",
       "title": "Choose the recovery design, then price and qualify it",
-      "word_sections": "4.2 F01-F03, 5.0, 7.0-7.1",
+      "word_sections": "1.1, 4.2 F01-F03, 5.0.1, 7.0-7.2",
       "png": "Resiliency-06-resiliency-cost-acceptance.png",
       "svg": "visual-sources/Resiliency-06-resiliency-cost-acceptance.svg",
-      "elements": 66
+      "elements": 76
     }
   ],
   "external_sources": [

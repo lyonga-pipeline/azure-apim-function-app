@@ -48,9 +48,11 @@ variable "databases" {
   }))
   validation {
     condition = length(var.databases) > 0 && alltrue([for v in values(var.databases) :
-      v.retention_days >= 1 && v.retention_days <= 35 && contains(["Geo", "GeoZone", "Local", "Zone"], v.backup_storage_type)
+      v.retention_days >= 1 && v.retention_days <= 35 && floor(v.retention_days) == v.retention_days &&
+      (upper(trimspace(v.sku_name)) != "BASIC" || v.retention_days <= 7) &&
+      contains(["Geo", "GeoZone", "Local", "Zone"], v.backup_storage_type)
     ])
-    error_message = "Declare at least one owned database with valid retention (1-35 days) and backup storage type."
+    error_message = "Declare at least one owned database with integral retention (1-35 days, Basic maximum 7) and a valid backup storage type."
   }
 }
 variable "monitoring" {

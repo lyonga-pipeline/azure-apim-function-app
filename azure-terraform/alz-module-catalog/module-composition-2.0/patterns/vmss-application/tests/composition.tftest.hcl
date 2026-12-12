@@ -33,6 +33,18 @@ run "windows" {
     condition     = azapi_resource.scale_set["current"].body.properties.orchestrationMode == "Uniform" && azapi_resource.scale_set["current"].body.sku.capacity == 2
     error_message = "Expected replaceable VMSS hosts with resilient default capacity."
   }
+  assert {
+    condition     = output.recovery_configuration.health_extension.grace_period_seconds == 600 && output.recovery_configuration.health_extension.interval_seconds == 15 && output.recovery_configuration.health_extension.consecutive_probes == 3 && output.recovery_configuration.automatic_repairs.gracePeriod == "PT30M" && !output.recovery_configuration.live_recovery_verified
+    error_message = "Health and repair grace periods must be separately reported without claiming verified recovery."
+  }
+}
+run "custom_health_grace_does_not_change_repair_grace" {
+  command = plan
+  variables { health = { port = 8080, request_path = "/health", grace_period_seconds = 1200 } }
+  assert {
+    condition     = output.recovery_configuration.health_extension.grace_period_seconds == 1200 && output.recovery_configuration.automatic_repairs.gracePeriod == "PT30M"
+    error_message = "The caller health grace must not be confused with the independent repair grace."
+  }
 }
 run "linux" {
   command = plan
