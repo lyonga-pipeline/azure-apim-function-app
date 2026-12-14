@@ -1,0 +1,149 @@
+{
+  "reviewed_on": "2026-12-14",
+  "diagram_sha256": "aa3f2ce09c4d997e91e9087f3bf138d769167b1350c33258b1f7a846878811c3",
+  "engine": "Official diagrams.net viewer-static.min.js loaded locally; browser context offline, no diagram upload",
+  "engine_sha256": "958dba5fddb271b3bcaa05ceefc6961d4ca6c499ee2e7114ff0f8c16668290ff",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "pages": [
+    {
+      "name": "01 Start here",
+      "cells": 44,
+      "edges": 5,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "02 Module composition",
+      "cells": 39,
+      "edges": 4,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "03 Ownership and states",
+      "cells": 32,
+      "edges": 2,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "04 Private connectivity",
+      "cells": 43,
+      "edges": 5,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "05 Zone failure",
+      "cells": 33,
+      "edges": 1,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "06 Regional outage",
+      "cells": 45,
+      "edges": 2,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "07 Data and messages",
+      "cells": 42,
+      "edges": 3,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "08 Controlled lifecycle",
+      "cells": 59,
+      "edges": 9,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "09 Capability and qualification",
+      "cells": 73,
+      "edges": 0,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "10 Replication and RPO",
+      "cells": 37,
+      "edges": 2,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "11 Recovery orchestration",
+      "cells": 44,
+      "edges": 6,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "12 Criticality and governance",
+      "cells": 37,
+      "edges": 0,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "13 Cost and acceptance",
+      "cells": 51,
+      "edges": 0,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "14 Five-layer evolution",
+      "cells": 33,
+      "edges": 0,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    },
+    {
+      "name": "15 Optional regional isolation",
+      "cells": 27,
+      "edges": 2,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "rendered_svg": true
+    }
+  ],
+  "page_errors": [],
+  "limitation": "Checks model rendering, text bounds and connector behavior; not a manual desktop editor / save-roundtrip test or live Azure validation."
+}

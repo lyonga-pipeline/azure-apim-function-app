@@ -1,0 +1,330 @@
+{
+  "reviewed_on": "2026-12-14",
+  "baseline": "152ebe3c9e5191a5e6ddf1d8ab2a7a0418727e38",
+  "file": "Compeer-Module-2.0-Architecture-Comparison.drawio",
+  "sha256": "aa3f2ce09c4d997e91e9087f3bf138d769167b1350c33258b1f7a846878811c3",
+  "scope": "Combined technical architecture and recovery qualification edition; retains original publication separately. Word, original diagrams/PNGs and Terraform unchanged. Roadmap contracts, recovery compositions and regional state examples are proposed, not implemented. No live validation.",
+  "renderer": "Shared geometry SVG/Sharp previews; validate_native.mjs separately renders and tests the editable XML offline with the official diagrams.net graph engine.",
+  "pages": [
+    {
+      "number": "01",
+      "name": "Start here",
+      "title": "The architecture in one view",
+      "view": "COMPOSITION OVERVIEW  /  Arrows mean release or input contracts, not network traffic.",
+      "code_sources": [
+        "README.md",
+        "composition-and-lifecycle.md",
+        "ownership-and-composition.md"
+      ],
+      "editable_cells": 42,
+      "connected_edges": 5
+    },
+    {
+      "number": "02",
+      "name": "Module composition",
+      "title": "Compose peer patterns through explicit contracts",
+      "view": "MODULE CALL + VALUE DEPENDENCY VIEW  /  Boxes are modules, not separate Terraform states.",
+      "code_sources": [
+        "implementations/function-stack/main.tf",
+        "implementations/function-stack/composition.tf",
+        "patterns/resource-services/main.tf",
+        "patterns/windows-function-app/main.tf"
+      ],
+      "editable_cells": 37,
+      "connected_edges": 4
+    },
+    {
+      "number": "03",
+      "name": "Ownership and states",
+      "title": "Separate ownership before splitting state",
+      "view": "OWNERSHIP VIEW  /  Proposed responsibilities: record real repository, workspace, pipeline and principal IDs for each deployment.",
+      "code_sources": [
+        "ownership-and-composition.md",
+        "composition-and-lifecycle.md",
+        "repository-layouts/README.md"
+      ],
+      "editable_cells": 30,
+      "connected_edges": 2
+    },
+    {
+      "number": "04",
+      "name": "Private connectivity",
+      "title": "Keep private ingress and outbound integration distinct",
+      "view": "RUNTIME TRAFFIC VIEW  /  Arrows here are network paths, not Terraform dependency or ownership edges.",
+      "code_sources": [
+        "patterns/windows-function-app/main.tf",
+        "composition-and-lifecycle.md"
+      ],
+      "editable_cells": 41,
+      "connected_edges": 5
+    },
+    {
+      "number": "05",
+      "name": "Zone failure",
+      "title": "Case A: survive a zone failure within one region",
+      "view": "FAILURE-DOMAIN VIEW  /  Conceptual selected profile, not the default topology of every 2.0 pattern.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "patterns/windows-function-app/variables.tf",
+        "patterns/vmss-application/outputs.tf"
+      ],
+      "editable_cells": 31,
+      "connected_edges": 1
+    },
+    {
+      "number": "06",
+      "name": "Regional outage",
+      "title": "Case B: recover the business service in another region",
+      "view": "RECOVERY DESIGN VIEW  /  Dashed boundaries require explicit additional design, implementation and drill evidence.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "resiliency/README.md",
+        "scripts/assess_resiliency.py"
+      ],
+      "editable_cells": 43,
+      "connected_edges": 2
+    },
+    {
+      "number": "07",
+      "name": "Data and messages",
+      "title": "Case C: restore clean data and reconcile messages",
+      "view": "DATA RECOVERY VIEW  /  Backup isolation, data restore and message replay have different owners and mechanisms.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "modules/private-storage-account/main.tf",
+        "patterns/service-bus/main.tf"
+      ],
+      "editable_cells": 40,
+      "connected_edges": 3
+    },
+    {
+      "number": "08",
+      "name": "Controlled lifecycle",
+      "title": "Change, transfer and retire without duplicate writers",
+      "view": "LIFECYCLE VIEW  /  Every destructive or ownership-changing plan needs explicit review and retained recovery evidence.",
+      "code_sources": [
+        "composition-and-lifecycle.md",
+        "ownership-and-composition.md"
+      ],
+      "editable_cells": 57,
+      "connected_edges": 9
+    },
+    {
+      "number": "09",
+      "name": "Capability and qualification",
+      "title": "Choose a supported profile, then qualify the workload",
+      "view": "CAPABILITY REFERENCE  /  C = configured for new resources; S = selectable; N = not provisioned. Reuse requires owner evidence.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "resiliency/validation.md",
+        "scripts/assess_resiliency.py"
+      ],
+      "editable_cells": 71,
+      "connected_edges": 0
+    },
+    {
+      "number": "10",
+      "name": "Replication and RPO",
+      "title": "Measure the recoverable business transaction",
+      "view": "TRANSACTION + DATA-PROTECTION VIEW  /  Illustrative outbox/inbox model; reconcile all acknowledged dependencies.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "scripts/assess_resiliency.py",
+        "patterns/cosmos-db/main.tf",
+        "modules/private-storage-account/main.tf"
+      ],
+      "editable_cells": 35,
+      "connected_edges": 2
+    },
+    {
+      "number": "11",
+      "name": "Recovery orchestration",
+      "title": "Recover the transaction, then restore protection",
+      "view": "OPERATIONAL VIEW  /  Named owners and evidence at every step; routine Terraform apply is not the incident runbook.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "composition-and-lifecycle.md",
+        "scripts/assess_resiliency.py"
+      ],
+      "editable_cells": 42,
+      "connected_edges": 6
+    },
+    {
+      "number": "12",
+      "name": "Criticality and governance",
+      "title": "Use proportionate evidence, not identical infrastructure",
+      "view": "QUALIFICATION VIEW  /  Business impact analysis approves the actual failure scenarios, criticality and RTO/RPO targets.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "resiliency/README.md",
+        "scripts/assess_resiliency.py"
+      ],
+      "editable_cells": 35,
+      "connected_edges": 0
+    },
+    {
+      "number": "13",
+      "name": "Cost and acceptance",
+      "title": "Price the selected design and name its approvers",
+      "view": "FINOPS + ACCEPTANCE VIEW  /  Compare workload quantities, dated rates and recovery scenarios; no universal 2x or 2.5x multiplier.",
+      "code_sources": [
+        "resiliency/catalog.json",
+        "resiliency/README.md",
+        "resiliency/validation.md"
+      ],
+      "editable_cells": 49,
+      "connected_edges": 0
+    },
+    {
+      "number": "14",
+      "name": "Five-layer evolution",
+      "title": "Five responsibility layers: current capabilities and planned extensions",
+      "view": "CURRENT + PROPOSED VIEW  /  Solid = current structure. Dashed = future implementation requiring design, tests and release approval.",
+      "code_sources": [
+        "README.md",
+        "composition-and-lifecycle.md",
+        "ownership-and-composition.md",
+        "scripts/assess_resiliency.py"
+      ],
+      "editable_cells": 31,
+      "connected_edges": 0
+    },
+    {
+      "number": "15",
+      "name": "Optional regional isolation",
+      "title": "Isolate regional state when ownership or recovery requires it",
+      "view": "PROPOSED STATE-CONTRACT VIEW  /  Arrows carry published output contracts, not runtime traffic or automatic failover triggers.",
+      "code_sources": [
+        "composition-and-lifecycle.md",
+        "ownership-and-composition.md",
+        "repository-layouts/README.md"
+      ],
+      "editable_cells": 25,
+      "connected_edges": 2
+    }
+  ],
+  "source_files": [
+    {
+      "path": "Compeer-Module-2.0-Resiliency-Visuals.drawio",
+      "sha256": "3ffd123152c2077b471ed6136e4f7d4c6f4a9d8d00def60558c38b4520875baf"
+    },
+    {
+      "path": "Compeer-Module-2.0-Resiliency-Design-refined.docx",
+      "sha256": "4e4872000e119b0abc58df79df5492d5cc0993a0fc1363356d0e312ac06a44b0"
+    },
+    {
+      "path": "resiliency/catalog.json",
+      "sha256": "aa8efab1fed539872f9a31d940c92583da9010159a5bf45e57ca8fe94dfdb0ae"
+    },
+    {
+      "path": "README.md",
+      "sha256": "785bb6307c9de298ce5157e9111a71abf0140e1bc99eb223ee3ae72753c41845"
+    },
+    {
+      "path": "composition-and-lifecycle.md",
+      "sha256": "342c5062860420f2fc5fba9a3501409745e5a1d8619537eb24570c17348d0e87"
+    },
+    {
+      "path": "ownership-and-composition.md",
+      "sha256": "b9ec7b218d93bf3c1491302cf30741eb617ebcd7ba09c689481946ccdbbc1520"
+    },
+    {
+      "path": "implementations/function-stack/main.tf",
+      "sha256": "13c8d296ab898f5cef95e1334719fb7309a1930a6865ca28e64f04068bd0782e"
+    },
+    {
+      "path": "implementations/function-stack/composition.tf",
+      "sha256": "d47c7634520ebffc89a589e4ebe45233372bb00d303bc69b9b677a2154866294"
+    },
+    {
+      "path": "patterns/resource-services/main.tf",
+      "sha256": "9646e654d23903c9e0284678c0fbcf6e86044c85ebda03a64b219f2a4540a43f"
+    },
+    {
+      "path": "patterns/windows-function-app/main.tf",
+      "sha256": "e1576cf61e29a5011141588110b0718ad0fda81662098961e3e9b9b1579f975e"
+    },
+    {
+      "path": "repository-layouts/README.md",
+      "sha256": "4c17fc252bf91399967da5ed2876c65de2ef32da9170025df3d5ff95b15aa726"
+    },
+    {
+      "path": "patterns/windows-function-app/variables.tf",
+      "sha256": "24a449f38be75120c8da7f4afd82d17c8f9607ce64ef78b9019db26366a2f0bb"
+    },
+    {
+      "path": "patterns/vmss-application/outputs.tf",
+      "sha256": "aff5f912f491efb37fcbf51458347b5e0a9f931f8bab333f8cab7e5f1e119a77"
+    },
+    {
+      "path": "resiliency/README.md",
+      "sha256": "e024db51fb312263c5cdd5d9b359661f407fa39dbd11e3883a0e46f59dfac361"
+    },
+    {
+      "path": "scripts/assess_resiliency.py",
+      "sha256": "dba5b1a45518368bbc7621885281a87dd70a1763b07ee639a4eee27362168e2b"
+    },
+    {
+      "path": "modules/private-storage-account/main.tf",
+      "sha256": "bc239fb8cc8b5b82a4575fff7dfc091526d2cd597f599cd45196003d519fa591"
+    },
+    {
+      "path": "patterns/service-bus/main.tf",
+      "sha256": "41a318b992c0e0ab4a9e42d32865ed094bf2cb7ccf68209a70d329c7f233ab35"
+    },
+    {
+      "path": "resiliency/validation.md",
+      "sha256": "de48ca1736c4c2d944a505e92c6a458f00a451aa783fa83d39bb62b5f8ccf47f"
+    },
+    {
+      "path": "patterns/cosmos-db/main.tf",
+      "sha256": "853733787861e20b9231c1ef2dcf31a6d8f994d198a993fcd7791871c22ff310"
+    },
+    {
+      "path": "patterns/web-app/variables.tf",
+      "sha256": "863e437fd36427ef041c050973139e7341c01ec25914d7fe0aba3808c7708e3f"
+    },
+    {
+      "path": "patterns/postgresql/variables.tf",
+      "sha256": "d365b7d54c13176853f4f05f78abc99981239b7efe767a216bfc553cc6695252"
+    },
+    {
+      "path": "visual-sources/architecture-comparison/README.md",
+      "sha256": "c52dea7d594dab1b278b29d52082de7a480db236b7fa878bcfc18a9c551f28c7"
+    },
+    {
+      "path": "visual-sources/architecture-comparison/review-disposition.md",
+      "sha256": "0bb98a2ff65c7109b7450336047ef833c6f816ee3bca1e63f6603da8e28c0e99"
+    },
+    {
+      "path": "visual-sources/architecture-comparison/build_architecture.mjs",
+      "sha256": "d18d6d060d0c56d45ad07f9ec8491d4083d604d02d8480237543a14c934e626c"
+    },
+    {
+      "path": "visual-sources/architecture-comparison/validate_native.mjs",
+      "sha256": "90df5a12bffa1ceb9849cc18c9f0bb6f5c8c4988238c8ba42eec626f0d3e1a6e"
+    }
+  ],
+  "external_sources": [
+    {
+      "title": "HashiCorp module composition",
+      "url": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+    },
+    {
+      "title": "HashiCorp state refactoring",
+      "url": "https://developer.hashicorp.com/terraform/language/state/refactor"
+    },
+    {
+      "title": "Azure Well-Architected disaster recovery",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery"
+    },
+    {
+      "title": "App Service private endpoints",
+      "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint"
+    },
+    {
+      "title": "Storage planned/unplanned failover",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance"
+    }
+  ]
+}

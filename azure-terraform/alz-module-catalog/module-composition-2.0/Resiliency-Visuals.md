@@ -8,6 +8,21 @@ and the PostgreSQL geo-backup default. The PNGs explain the design and do not re
 the detailed service inventory, required evidence or release gates in the Word
 document.
 
+## Combined Architecture Edition
+
+For the technical walkthrough, start with the
+[15-page combined architecture and recovery edition](Compeer-Module-2.0-Architecture-Comparison.drawio).
+It keeps a concise overview and distinct composition, ownership and networking
+views, then brings forward the original's detailed RPO, recovery/failback,
+criticality, cost and acceptance guidance. Proposed contracts, recovery
+compositions and regional state examples are clearly marked as future work.
+
+The [editable builder, tests and evidence](visual-sources/architecture-comparison/README.md)
+include a [comparative-review disposition](visual-sources/architecture-comparison/review-disposition.md).
+The original six-page source, PNGs and refined Word remain unchanged as the
+publication companion described below. No additional Terraform capability or
+live recovery approval is implied by the combined diagrams.
+
 ## Publication Map
 
 | Visual | Place With Word Section | Purpose |
