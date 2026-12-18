@@ -1,0 +1,134 @@
+{
+  "title": "Response to Rod: Module Resiliency",
+  "subtitle": "Terraform Patterns 2.0 and the Compeer DR framework",
+  "date": "17 December 2026",
+  "summary": "Rod, the questions are a good foundation for defining reliable application patterns. We recommend keeping all 13, with two wording changes: ask for documented RPO bounds and measured transaction loss rather than assuming a guarantee; request a priced design comparison rather than a fixed multi-region multiplier.",
+  "coverage": "The reviewed Word and six-page Draw.io address component capabilities, composition, ownership, lifecycle and recovery design. They do not establish achieved workload RPO/RTO. The proposed automatic tier-to-settings resolver is not implemented in the current patterns; existing typed service inputs are configured explicitly.",
+  "profile_heading": "How high-level profiles should work",
+  "profile_intro": "Resolve a versioned workload profile at the application composition layer; keep base modules service-focused. For example, a warm-standby profile must require a live data replica, not accept geo backup alone. This is proposed, not implemented; individual modules should not reinterpret enterprise tiers independently.",
+  "profile_points": [
+    ["Small input set", "Select approved RTO/RPO objective profiles, recovery strategy, regions and profile version, plus allowed component overrides. Validate resolved settings against signed workload targets. Criticality and recovery strategy remain separate decisions."],
+    ["Predictable precedence", "Mandatory security and service constraints are hard limits. Within them, an allowed explicit override wins over the versioned profile default, which wins over the secured module default. Distinguish an omitted value from explicit false or zero."],
+    ["Validate the whole composition", "Resolve settings per component, then validate compatibility, data type, SKU/region support, quota, lifecycle and required dependencies. Reject unsupported targets instead of silently selecting weaker protection. Publish the resolved nonsecret settings in the plan."],
+    ["Safe overrides and changes", "A larger SKU is not automatically more resilient. Validate overrides against the target and security baseline; weakening changes need an approved exception. Flag replacements and creation-time choices, such as PostgreSQL geo backup, before applying."],
+    ["Respect owners", "Profiles cannot silently change reused services or split one Cosmos account, Storage account or APIM service across competing states. Consume owner-approved contracts and independently scoped identities."],
+    ["Qualify before rollout", "Pilot one complete workload, then expand the mapping. Profile selection must pass integration, restore/failover and failback tests; a tier tag or successful plan is not proof of recovery."]
+  ],
+  "questions": [
+    {
+      "number": 1, "id": "R01", "page": 2,
+      "question": "What replication topologies are available?",
+      "answer": "Separate native Azure options from what the pattern exposes. Azure offers service-specific active-active, active-passive and managed geo-redundancy. Our Cosmos pattern exposes ordered multi-region replication with one writer, not multi-write. Storage exposes geo-redundancy on one account. SQL/PostgreSQL currently use geo backups, not warm replicas; regional application hosts and routing require additional composition.",
+      "links": ["cosmos", "storage"]
+    },
+    {
+      "number": 2, "id": "R02", "page": 2,
+      "question": "What data-loss window can we rely on?",
+      "answer": "There is no universal RPO guarantee across these patterns. Record the selected service mode, consistency, failure scenario and any documented bound with its conditions. Synchronous zonal protection is not the same as asynchronous regional replication. Keep business targets, service statements and drill results separate. Measure acknowledged transactions across the app, database and queue; the largest component RPO is not the workload RPO. Planned failover is not a universal zero-loss guarantee.",
+      "links": []
+    },
+    {
+      "number": 3, "id": "R03", "page": 2,
+      "question": "What must happen before replication is healthy?",
+      "answer": "Prepare approved networking/DNS, identities, keys and capacity, then provision the service and replication path. Wait for seed or first-backup completion, healthy replication and acceptable lag before exposing traffic or enabling consumers. PostgreSQL geo backup is a creation-time choice. Terraform dependency ordering helps provision resources; it does not prove data-plane access or secondary readiness.",
+      "links": ["postgres"]
+    },
+    {
+      "number": 4, "id": "T01", "page": 2,
+      "question": "Who can initiate failover?",
+      "answer": "It depends on the service and configured mechanism. Cosmos can fail over automatically when the pattern has multiple regions. SQL and Service Bus offer customer-controlled recovery mechanisms, but these patterns do not configure regional promotion workflows. Key Vault regional failover is Microsoft-managed; tighter targets need a prepared regional vault. Follow the workload's declaration and authorization process. A routine Terraform apply is not the default incident action, and API availability does not mean instant recovery.",
+      "links": ["vault"]
+    },
+    {
+      "number": 5, "id": "T02", "page": 3,
+      "question": "What is the application restore sequence?",
+      "answer": "Fence competing writers and consumers; verify recovery-region connectivity, identities and keys; restore or promote data and reconcile messages; make host capacity and the pinned application artifact ready; activate safe consumers; switch routing and validate a business transaction. Then restore backup/replication protection and reconcile the promoted topology into IaC. The workload runbook owns commands and declaration; the modules expose dependencies and readiness contracts.",
+      "links": []
+    },
+    {
+      "number": 6, "id": "T03", "page": 3,
+      "question": "What happens to endpoints and connection strings?",
+      "answer": "Cosmos retains its account endpoint, but SDK region preferences and retries still need testing. Configured Service Bus Geo-Replication can keep the namespace hostname; metadata Geo-DR uses an alias. A SQL failover-group listener is additional design, not a current output. SQL/PostgreSQL restores create new resources needing client, grants and private-access handoff. Regional apps have different hostnames; an approved router or DNS alias may hide the origin change but does not recover data.",
+      "links": ["sql", "bus"]
+    },
+    {
+      "number": 7, "id": "T04", "page": 3,
+      "question": "How do health checks and timeouts affect recovery?",
+      "answer": "Record application readiness, routing probes, service detection and declaration delay separately. The VMSS pattern uses a 15-second interval, three probes and a default 600-second health-extension grace period; automatic repair has a separate PT30M grace. These are not additive RTO promises. Function/Web health checks and AKS/Container Apps probes need workload-specific validation. Measure the critical path from outage onset to acceptance of the recovered transaction.",
+      "links": ["vmss"]
+    },
+    {
+      "number": 8, "id": "P01", "page": 3,
+      "question": "Which PITR windows and limitations apply?",
+      "answer": "Current profiles: Azure SQL defaults to 35 days where supported, with Basic capped at seven; PostgreSQL defaults to 35 within a 7-35 day window; Cosmos uses Continuous30Days by default, with seven days selectable. Eligible block-blob PITR is optional and must be shorter than soft-delete retention; it does not cover queues, tables or files. SQL/PostgreSQL regional PITR selects a retained point; geo-restore uses the latest available replicated backup. Confirm actual available clean points, not just configured retention.",
+      "links": ["blob", "sql_backups", "cosmos_backup"]
+    },
+    {
+      "number": 9, "id": "P02", "page": 3,
+      "question": "Are backups immutable and isolated from production compromise?",
+      "answer": "Not by these patterns alone. None of the 11 patterns provisions independently isolated immutable backup. PITR, soft delete, replication and Key Vault purge protection are useful but are not equivalent to isolated recovery. Add service-supported immutable protection, separate deletion authority and usable recovery keys. Use Resource Guard/multi-user authorization where supported, and prove a clean-room restore. Replication can copy corruption or malicious deletion.",
+      "links": ["backup"]
+    },
+    {
+      "number": 10, "id": "P03", "page": 4,
+      "question": "How are queues and messages recovered?",
+      "answer": "Choose explicitly: Service Bus Geo-Replication copies message data and state; metadata Geo-DR copies entities/configuration only, not queued or dead-letter messages. Neither is enabled by the current pattern. Design acknowledgment reconciliation, dead-letter recovery, ordering, idempotent replay and consumer fencing. Assess Event Grid separately, including retry/expiry, dead-letter destinations and replay. A dual-ingestion pipeline is an option when required, not an automatic rule for every bus.",
+      "links": ["bus", "event_grid"]
+    },
+    {
+      "number": 11, "id": "F01", "page": 4,
+      "question": "What minimum SKU or tier is required?",
+      "answer": "Check the exact feature, region and provider/API version rather than a universal tier name. Service Bus geographic resilience requires Premium. Our code also constrains profiles to Premium v3 Web/Function plans, classic Premium internal APIM, Standard AKS, General Purpose PostgreSQL and Standard StorageV2. Those are catalog choices, not Azure-wide minimums for every feature. Validate zonal support, node/replica counts, quotas and licensing for the selected design before resolving a profile.",
+      "links": []
+    },
+    {
+      "number": 12, "id": "F02", "page": 4,
+      "question": "What is the multi-region cost multiplier?",
+      "answer": "There is no defensible fixed 2x or 2.5x answer. Price the selected bill of materials against the same single-region baseline, period, currency and discounts. Include standby capacity/licensing, replication/egress, backup retention, private connectivity, routing/DNS, monitoring and drills. Price temporary failover scale-up separately. Multiplier = selected-design cost / baseline cost, where baseline is positive. The result is a workload estimate requiring review, not a module guarantee.",
+      "links": []
+    },
+    {
+      "number": 13, "id": "F03", "page": 4,
+      "question": "What downstream infrastructure is required?",
+      "answer": "A second runtime may need a recovery spoke, private DNS/routes, endpoints, identities/grants, regional secrets, artifact access, monitoring, quota and an ingress-switching contract. Front Door or Traffic Manager is not mandatory for every design; the DR framework describes internal DNS aliases and external Cloudflare connectivity. The HCP Terraform, Azure DevOps and recovery-runner path must also survive primary-region loss. Adding an App Service does not automatically create regional traffic failover.",
+      "links": []
+    }
+  ],
+  "baseline_heading": "What the current catalog provides",
+  "baseline_intro": "These are pattern configurations, not completed workload DR services. Reused resources require evidence from their existing owner.",
+  "baselines": [
+    ["resource-services", "Create/reuse identity, vault and storage. ZRS default; eligible blob PITR selectable. No isolated backup."],
+    ["windows-function-app", "New P1v3/two workers; zones selectable; host storage supplied. No second regional host/router."],
+    ["web-app", "New/reused Premium v3 plan; new two-worker default, zones opt-in. No regional routing."],
+    ["vmss-application", "Zonal disposable hosts and health repair. Regional capacity/artifacts and durable data remain dependencies."],
+    ["aks", "Private Standard, 3+ system nodes, zonal pools. Delivery owns pods; storage owner supplies PV recovery."],
+    ["container-apps", "New zonal environment, 2+ minimum replicas and probes. External state/second region require composition."],
+    ["api-management", "Zonal classic Premium internal gateway. Additional locations need one service owner; not configured here."],
+    ["azure-sql", "Geo backups; selectable zones/LTR. No geo-replica or failover-group listener."],
+    ["cosmos-db", "One single-write account; selectable ordered regions/automatic multi-region failover; continuous backup."],
+    ["postgresql", "Zonal HA; default 35-day retention and geo backup on. No cross-region replica."],
+    ["service-bus", "Premium namespace/entities, private access and roles. No regional data/metadata replication configured."]
+  ],
+  "framework_heading": "Use the DR framework without turning proposals into guarantees",
+  "framework_points": [
+    "Framework context: Central US / East US 2; Tier 0 shared platform, apps Tiers 1-3. Tier 1 starts gold/warm, Tier 2 silver/cold; actual targets need a signed workload profile. Proposed values and Appendix C decisions are not approvals.",
+    "Confirm each service's recovery destination. VM/ASR and SQL-on-VM techniques are not PaaS solutions. Tier 1/2 PaaS without an approved pattern still needs architecture review.",
+    "Native component failover can be automatic while workload declaration and traffic activation remain controlled. Until East US 2 is validated, use the interim posture and time-bound exceptions. Resolve standby cost-automation protection and governance gaps."
+  ],
+  "source_note": "Internal basis: Rod's questions; Compeer Azure DR Framework and Runbook, sections 4-8, 10-14 and Appendix C; reviewed Word/Draw.io and pattern code. Framework unchanged. No live deployment or recovery drill claimed.",
+  "sources": {
+    "cosmos": ["Cosmos reliability", "https://learn.microsoft.com/en-us/azure/reliability/reliability-cosmos-db"],
+    "storage": ["Storage redundancy", "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"],
+    "postgres": ["PostgreSQL backup/restore", "https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore"],
+    "vault": ["Key Vault reliability", "https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault"],
+    "sql": ["SQL restore paths", "https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?view=azuresql"],
+    "bus": ["Service Bus regional recovery", "https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus"],
+    "vmss": ["VMSS health extension", "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-health-extension"],
+    "blob": ["Block-blob PITR limits", "https://learn.microsoft.com/en-us/azure/storage/blobs/point-in-time-restore-overview"],
+    "sql_backups": ["SQL retention", "https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview"],
+    "cosmos_backup": ["Cosmos continuous backup", "https://learn.microsoft.com/en-us/azure/cosmos-db/continuous-backup-restore-introduction"],
+    "backup": ["Backup isolation and authorization", "https://learn.microsoft.com/en-us/azure/backup/azure-backup-data-protection-best-practices"],
+    "event_grid": ["Event Grid reliability", "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid"],
+    "composition": ["Terraform module composition", "https://developer.hashicorp.com/terraform/language/modules/develop/composition"]
+  }
+}

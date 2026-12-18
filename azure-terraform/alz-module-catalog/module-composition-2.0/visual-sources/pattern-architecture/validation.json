@@ -1,0 +1,586 @@
+{
+  "reviewed_on": "2026-12-17",
+  "diagram_sha256": "c42a38c3038f769d7a5579a37c49ad255893f8661deebd78a9572defaa1bea84",
+  "word_sha256": "6d5c63e2234ae6a0c186a1072130356d8f457af7e4991831423e30ba75e67999",
+  "engine": "Official diagrams.net engine, offline browser, embedded SVG assets; no diagram upload",
+  "engine_sha256": "fa771ed674e879aaea50a9fe3fb5133c1be084c3943e8186313d28734b84ddce",
+  "page_size": [
+    2560,
+    1680
+  ],
+  "pages": [
+    {
+      "name": "01 Architecture overview",
+      "cells": 76,
+      "edges": 5,
+      "moveFailures": [],
+      "overflows": [],
+      "paddingFailures": [],
+      "textCollisions": [],
+      "edgeTextCollisions": [],
+      "imageFailures": [],
+      "missingText": [],
+      "links": [],
+      "icons": [
+        {
+          "id": "foundation-icon",
+          "x": 610,
+          "y": 340,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "services-icon",
+          "x": 635,
+          "y": 706,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "host-icon",
+          "x": 1290,
+          "y": 706,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "delivery-icon",
+          "x": 2060,
+          "y": 340,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "qualification-icon",
+          "x": 2060,
+          "y": 730,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "zone-icon",
+          "x": 84,
+          "y": 1086,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "region-icon",
+          "x": 911,
+          "y": 1086,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "corruption-icon",
+          "x": 1738,
+          "y": 1086,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "png_sha256": "f39e066af0f2e93bb5ab6bba7692e88266ff753da4c606ce4377f0202055851b"
+    },
+    {
+      "name": "02 Private composition",
+      "cells": 88,
+      "edges": 8,
+      "moveFailures": [],
+      "overflows": [],
+      "paddingFailures": [],
+      "textCollisions": [],
+      "edgeTextCollisions": [],
+      "imageFailures": [],
+      "missingText": [],
+      "links": [],
+      "icons": [
+        {
+          "id": "vnet-icon",
+          "x": 544,
+          "y": 310,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "id": "app-pe-icon",
+          "x": 590,
+          "y": 530,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "service-pe-icon",
+          "x": 590,
+          "y": 800,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "integration-icon",
+          "x": 1250,
+          "y": 770,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "dns-icon",
+          "x": 1850,
+          "y": 305,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "app-icon",
+          "x": 1850,
+          "y": 530,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "data-icon",
+          "x": 1850,
+          "y": 825,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "law-icon",
+          "x": 84,
+          "y": 1140,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "insights-icon",
+          "x": 950,
+          "y": 1140,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "alerts-icon",
+          "x": 1816,
+          "y": 1140,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "png_sha256": "eb6b41ab4d4cf7c26c80393303fa760d72bd28e5204e79d9a2ff64a2aba4285c"
+    },
+    {
+      "name": "03 Lifecycle and handoff",
+      "cells": 88,
+      "edges": 10,
+      "moveFailures": [],
+      "overflows": [],
+      "paddingFailures": [],
+      "textCollisions": [],
+      "edgeTextCollisions": [],
+      "imageFailures": [],
+      "missingText": [],
+      "links": [
+        {
+          "id": "guards-title",
+          "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+        }
+      ],
+      "icons": [
+        {
+          "id": "producer-icon",
+          "x": 84,
+          "y": 305,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "peer-a-icon",
+          "x": 894,
+          "y": 408,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "peer-b-icon",
+          "x": 1460,
+          "y": 408,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "delivery-icon",
+          "x": 2136,
+          "y": 305,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "png_sha256": "a9589132af8531ffea386148068f99fbb7cd51d7165f8df987546429fe318907"
+    },
+    {
+      "name": "04 Regional composition",
+      "cells": 91,
+      "edges": 7,
+      "moveFailures": [],
+      "overflows": [],
+      "paddingFailures": [],
+      "textCollisions": [],
+      "edgeTextCollisions": [],
+      "imageFailures": [],
+      "missingText": [],
+      "links": [
+        {
+          "id": "cosmos-account-title",
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-cosmos-db-nosql"
+        },
+        {
+          "id": "apim-one-owner-title",
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management"
+        }
+      ],
+      "icons": [
+        {
+          "id": "router-icon",
+          "x": 870,
+          "y": 290,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "host-a-icon",
+          "x": 104,
+          "y": 562,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "storage-a-icon",
+          "x": 104,
+          "y": 712,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "vault-a-icon",
+          "x": 104,
+          "y": 862,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "bus-a-icon",
+          "x": 104,
+          "y": 1012,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "host-b-icon",
+          "x": 1536,
+          "y": 562,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "storage-b-icon",
+          "x": 1536,
+          "y": 712,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "vault-b-icon",
+          "x": 1536,
+          "y": 862,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "bus-b-icon",
+          "x": 1536,
+          "y": 1012,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "cosmos-a-icon",
+          "x": 102,
+          "y": 1309,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "cosmos-b-icon",
+          "x": 1534,
+          "y": 1309,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "apim-one-owner-icon",
+          "x": 1640,
+          "y": 1486,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "png_sha256": "ea5cd97215952662f01932f1026b7f8e90ff50d613591606e235210ab015fbc2"
+    },
+    {
+      "name": "05 Resiliency deep dive",
+      "cells": 109,
+      "edges": 7,
+      "moveFailures": [],
+      "overflows": [],
+      "paddingFailures": [],
+      "textCollisions": [],
+      "edgeTextCollisions": [],
+      "imageFailures": [],
+      "missingText": [],
+      "links": [
+        {
+          "id": "sql-title",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?view=azuresql"
+        },
+        {
+          "id": "pg-title",
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore"
+        },
+        {
+          "id": "storage-account-title",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+        },
+        {
+          "id": "messaging-title",
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus"
+        }
+      ],
+      "icons": [
+        {
+          "id": "sql-db-icon",
+          "x": 102,
+          "y": 379,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "sql-geo-icon",
+          "x": 501,
+          "y": 379,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "sql-restore-icon",
+          "x": 900,
+          "y": 379,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "pg-primary-icon",
+          "x": 1322,
+          "y": 379,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "pg-backup-icon",
+          "x": 1742,
+          "y": 379,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "pg-restore-icon",
+          "x": 2162,
+          "y": 379,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "storage-zrs-icon",
+          "x": 102,
+          "y": 739,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "storage-geo-icon",
+          "x": 714,
+          "y": 739,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "bus-data-icon",
+          "x": 1322,
+          "y": 739,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "bus-meta-icon",
+          "x": 1946,
+          "y": 739,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "tx-0-icon",
+          "x": 82,
+          "y": 1048,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "tx-1-icon",
+          "x": 702,
+          "y": 1048,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "tx-2-icon",
+          "x": 1322,
+          "y": 1048,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "tx-3-icon",
+          "x": 1942,
+          "y": 1048,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "clean-boundary-icon",
+          "x": 84,
+          "y": 1220,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "transaction-proof-icon",
+          "x": 1304,
+          "y": 1220,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "png_sha256": "8e3f9f88f8f1f598fc07623f2ea54e2ab55598461b3f2a4791581986840abcab"
+    },
+    {
+      "name": "06 Capabilities and verification",
+      "cells": 198,
+      "edges": 0,
+      "moveFailures": [],
+      "overflows": [],
+      "paddingFailures": [],
+      "textCollisions": [],
+      "edgeTextCollisions": [],
+      "imageFailures": [],
+      "missingText": [],
+      "links": [
+        {
+          "id": "ref-word",
+          "url": "Compeer-Module-2.0-Pattern-Design-Illustrated.docx"
+        },
+        {
+          "id": "ref-composition",
+          "url": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+        },
+        {
+          "id": "ref-backup",
+          "url": "https://learn.microsoft.com/en-us/azure/backup/azure-backup-data-protection-best-practices"
+        },
+        {
+          "id": "ref-reliability",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/"
+        }
+      ],
+      "icons": [
+        {
+          "id": "pattern-icon-0",
+          "x": 74,
+          "y": 346,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-1",
+          "x": 74,
+          "y": 404,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-2",
+          "x": 74,
+          "y": 462,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-3",
+          "x": 74,
+          "y": 520,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-4",
+          "x": 74,
+          "y": 578,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-5",
+          "x": 74,
+          "y": 636,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-6",
+          "x": 74,
+          "y": 694,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-7",
+          "x": 74,
+          "y": 752,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-8",
+          "x": 74,
+          "y": 810,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-9",
+          "x": 74,
+          "y": 868,
+          "width": 37,
+          "height": 37
+        },
+        {
+          "id": "pattern-icon-10",
+          "x": 74,
+          "y": 926,
+          "width": 37,
+          "height": 37
+        }
+      ],
+      "png_sha256": "8d8989fee56b593cd3673fd4124742567e4707f3869e0a0e301f623c3dd4c8e2"
+    }
+  ],
+  "errors": [],
+  "limits": "Native engine render and static checks; not a desktop save roundtrip or Azure deployment test."
+}

@@ -1,0 +1,488 @@
+{
+  "reviewed_on": "2026-12-17",
+  "drawio_sha256": "bdeb171d5ba1b59a5aa7eb34951798f66fddad99d3c6fa891391d944cad90fed",
+  "engine_sha256": "fa771ed674e879aaea50a9fe3fb5133c1be084c3943e8186313d28734b84ddce",
+  "offline": true,
+  "dimensions": [
+    2400,
+    680
+  ],
+  "pages": [
+    {
+      "name": "Compose peer patterns in the application root",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "foundation-icon",
+          "x": 34,
+          "y": 35,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "services-icon",
+          "x": 54,
+          "y": 191,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "host-icon",
+          "x": 664,
+          "y": 191,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "01-composition.png",
+      "sha256": "eed1593bc28916e4e88e448bc644b4f63725a0e31eb152c56035b2d07de24f84"
+    },
+    {
+      "name": "Keep one Terraform writer through every lifecycle transition",
+      "edges": 7,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [],
+      "file": "02-lifecycle.png",
+      "sha256": "8d762f3016a30443d8b4e9c800cf6ad219b2d741e87dadb6c081593baf90b9c0"
+    },
+    {
+      "name": "Windows Functions: regional host and explicit standby",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "routing-icon",
+          "x": 379,
+          "y": 23,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "primary-icon",
+          "x": 34,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "secondary-icon",
+          "x": 684,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "03-functions.png",
+      "sha256": "0c36cdcef876661a11b1225dfabfbb6cc92ca3225f481947b0ec77da0389eacd"
+    },
+    {
+      "name": "Web apps: recover hosting and durable data separately",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "routing-icon",
+          "x": 379,
+          "y": 23,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "primary-icon",
+          "x": 34,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "secondary-icon",
+          "x": 684,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "04-web.png",
+      "sha256": "e91ce1b6790152655b65738efcfaf74fbc663c54214a021c6df6efdf935a7b8a"
+    },
+    {
+      "name": "VMSS: replace disposable hosts; keep state external",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "routing-icon",
+          "x": 379,
+          "y": 23,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "primary-icon",
+          "x": 34,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "secondary-icon",
+          "x": 684,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "05-vmss.png",
+      "sha256": "c1bef006811678bcaf45944974f84ad35be74fa13f9ef05c30bfbb58d54d59d6"
+    },
+    {
+      "name": "AKS: zonal nodes are not cross-region application recovery",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "routing-icon",
+          "x": 379,
+          "y": 23,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "primary-icon",
+          "x": 34,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "secondary-icon",
+          "x": 684,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "06-aks.png",
+      "sha256": "9e2dc4ff438d7c4a3a68592cad151ca7711392eead070f7ef0347606c2c8d55b"
+    },
+    {
+      "name": "Container Apps: replicate the environment and external state",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "routing-icon",
+          "x": 379,
+          "y": 23,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "primary-icon",
+          "x": 34,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "secondary-icon",
+          "x": 684,
+          "y": 147,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "07-container-apps.png",
+      "sha256": "87cd002917d52eec47fea7380721414fa21cb1c69b485459e350015e16570a75"
+    },
+    {
+      "name": "Resource services: selectable geo protection, separate clean restore",
+      "edges": 1,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "storage-icon",
+          "x": 54,
+          "y": 63,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "geo-icon",
+          "x": 684,
+          "y": 63,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "vault-icon",
+          "x": 34,
+          "y": 181,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "vault-b-icon",
+          "x": 684,
+          "y": 181,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "08-resource-services.png",
+      "sha256": "cbc61a521e705b3d358a1b642a5a8bce114ffd4d6e651e58cde703f6755e359d"
+    },
+    {
+      "name": "Azure SQL: geo backup restores a new database, not a warm replica",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "db-icon",
+          "x": 34,
+          "y": 57,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "backup-icon",
+          "x": 449,
+          "y": 57,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "restore-icon",
+          "x": 864,
+          "y": 57,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "09-azure-sql.png",
+      "sha256": "0274ceb1a4246dadde1935e73025645d037b9c5e3e859a3d6fc45a6ac55f1e77"
+    },
+    {
+      "name": "Cosmos DB: one multi-region account, one Terraform owner",
+      "edges": 1,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "writer-icon",
+          "x": 59,
+          "y": 98,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "reader-icon",
+          "x": 719,
+          "y": 98,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "10-cosmos-db.png",
+      "sha256": "da9287b872fc86f9f66a83c2d6ef6017abbfacfb0b8e00ec033b8ec5409ed3d4"
+    },
+    {
+      "name": "PostgreSQL: zonal HA and regional backup restore are distinct",
+      "edges": 3,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "primary-icon",
+          "x": 54,
+          "y": 101,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "standby-icon",
+          "x": 339,
+          "y": 101,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "geo-backup-icon",
+          "x": 724,
+          "y": 33,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "new-server-icon",
+          "x": 724,
+          "y": 177,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "11-postgresql.png",
+      "sha256": "6c4bf25fb869f20a9c999c94e5c8043e24bcd8a50d3d9233995109f3cbf04a53"
+    },
+    {
+      "name": "Service Bus: choose message replication or metadata-only recovery",
+      "edges": 2,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "namespace-icon",
+          "x": 34,
+          "y": 27,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "data-a-icon",
+          "x": 34,
+          "y": 137,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "data-b-icon",
+          "x": 684,
+          "y": 137,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "meta-a-icon",
+          "x": 34,
+          "y": 231,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "meta-b-icon",
+          "x": 684,
+          "y": 231,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "12-service-bus.png",
+      "sha256": "74b7b77480188862b48822ba212290bc357cab7e12a58946d6e7ff64a659f4b1"
+    },
+    {
+      "name": "API Management: extend one service without duplicating ownership",
+      "edges": 1,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "gateway-a-icon",
+          "x": 54,
+          "y": 98,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "gateway-b-icon",
+          "x": 674,
+          "y": 98,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "13-api-management.png",
+      "sha256": "5a041db61eb70c4107edce89ab46c39036e3c3cfee26c6b1755de3264559c0ea"
+    },
+    {
+      "name": "Compose recovery around the last complete business transaction",
+      "edges": 4,
+      "overflows": [],
+      "moveFailures": [],
+      "textCollisions": [],
+      "edgeLabelCollisions": [],
+      "icons": [
+        {
+          "id": "tx-0-icon",
+          "x": 34,
+          "y": 40,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "tx-1-icon",
+          "x": 334,
+          "y": 40,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "tx-2-icon",
+          "x": 634,
+          "y": 40,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "tx-3-icon",
+          "x": 934,
+          "y": 40,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "restore-clean-icon",
+          "x": 34,
+          "y": 210,
+          "w": 36,
+          "h": 36
+        },
+        {
+          "id": "reprotect-icon",
+          "x": 634,
+          "y": 210,
+          "w": 36,
+          "h": 36
+        }
+      ],
+      "file": "14-resiliency.png",
+      "sha256": "a7faf29cdefeb157dcb67b8c6491d44b5b8588791adee92f776068ccd82a61cc"
+    }
+  ],
+  "errors": []
+}

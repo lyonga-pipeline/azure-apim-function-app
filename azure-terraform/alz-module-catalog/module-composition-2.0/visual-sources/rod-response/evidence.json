@@ -1,0 +1,51 @@
+{
+  "reviewed_on": "2026-12-17",
+  "output": "Compeer-Response-to-Rod-Resiliency-Questions.docx",
+  "output_sha256": "5edf5d119d4f94ff71da2e59ece1f3ee9d06e339ea5a69db9d9fb0913bfb0b46",
+  "source_sha256": "b2b999047ac9668f9e3b14e649c649407e404a6f5e392203619c57cefa5765af",
+  "input_sources": {
+    "rod_request": {
+      "file": "Rod's supplied questions",
+      "sha256": "69069d229c9804434fe68ecb97ab1cd4af4890febf42fc05aff95563a8ff29b0"
+    },
+    "dr_framework": {
+      "file": "Compeer Azure DR Framework and Runbook.docx",
+      "sha256": "630543d2a2cc1b9a61e65526b824a433402238656a8863d76c307f90ffd9f3b2"
+    }
+  },
+  "protected_deliverables": {
+    "Compeer-Module-2.0-Pattern-Design-Illustrated.docx": "6d5c63e2234ae6a0c186a1072130356d8f457af7e4991831423e30ba75e67999",
+    "Compeer-Module-2.0-Pattern-Architecture.drawio": "c42a38c3038f769d7a5579a37c49ad255893f8661deebd78a9572defaa1bea84"
+  },
+  "questions": [
+    "R01",
+    "R02",
+    "R03",
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "P01",
+    "P02",
+    "P03",
+    "F01",
+    "F02",
+    "F03"
+  ],
+  "patterns": [
+    "resource-services",
+    "windows-function-app",
+    "web-app",
+    "vmss-application",
+    "aks",
+    "container-apps",
+    "api-management",
+    "azure-sql",
+    "cosmos-db",
+    "postgresql",
+    "service-bus"
+  ],
+  "word_count": 1668,
+  "size_bytes": 44129,
+  "limits": "Question responses and proposed design only. No automatic profile resolver implementation, live deployment, workload drill or DR-policy approval."
+}

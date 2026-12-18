@@ -1,0 +1,318 @@
+{
+  "reviewed_on": "2026-12-17",
+  "source": "/Users/charleslyonga/Downloads/Compeer-Module-2.0-Resiliency-Design-DR-aligned.docx",
+  "source_sha256": "8426cd73ade1c877811fd2088251716a273b661fb8ea7342d6a1a30fb163ca3d",
+  "output": "Compeer-Module-2.0-Pattern-Design-Illustrated.docx",
+  "output_sha256": "6d5c63e2234ae6a0c186a1072130356d8f457af7e4991831423e30ba75e67999",
+  "source_words": 4293,
+  "output_words": 3655,
+  "changed_existing_parts": [
+    "[Content_Types].xml",
+    "word/_rels/document.xml.rels",
+    "word/document.xml"
+  ],
+  "added_media": 14,
+  "figures": [
+    {
+      "figure": 1,
+      "source_block": 13,
+      "id": "01-composition",
+      "pattern": null
+    },
+    {
+      "figure": 2,
+      "source_block": 39,
+      "id": "02-lifecycle",
+      "pattern": null
+    },
+    {
+      "figure": 3,
+      "source_block": 57,
+      "id": "03-functions",
+      "pattern": "windows-function-app"
+    },
+    {
+      "figure": 4,
+      "source_block": 61,
+      "id": "04-web",
+      "pattern": "web-app"
+    },
+    {
+      "figure": 5,
+      "source_block": 65,
+      "id": "05-vmss",
+      "pattern": "vmss-application"
+    },
+    {
+      "figure": 6,
+      "source_block": 70,
+      "id": "06-aks",
+      "pattern": "aks"
+    },
+    {
+      "figure": 7,
+      "source_block": 74,
+      "id": "07-container-apps",
+      "pattern": "container-apps"
+    },
+    {
+      "figure": 8,
+      "source_block": 79,
+      "id": "08-resource-services",
+      "pattern": "resource-services"
+    },
+    {
+      "figure": 9,
+      "source_block": 83,
+      "id": "09-azure-sql",
+      "pattern": "azure-sql"
+    },
+    {
+      "figure": 10,
+      "source_block": 88,
+      "id": "10-cosmos-db",
+      "pattern": "cosmos-db"
+    },
+    {
+      "figure": 11,
+      "source_block": 92,
+      "id": "11-postgresql",
+      "pattern": "postgresql"
+    },
+    {
+      "figure": 12,
+      "source_block": 97,
+      "id": "12-service-bus",
+      "pattern": "service-bus"
+    },
+    {
+      "figure": 13,
+      "source_block": 101,
+      "id": "13-api-management",
+      "pattern": "api-management"
+    },
+    {
+      "figure": 14,
+      "source_block": 112,
+      "id": "14-resiliency",
+      "pattern": null
+    }
+  ],
+  "paragraph_edits": [
+    {
+      "source_block": 0,
+      "before": "Application Patterns 2.0: Resiliency and Composition",
+      "after": "Application Patterns 2.0: Design and Resiliency"
+    },
+    {
+      "source_block": 1,
+      "before": "This guide defines how application and platform teams compose Azure workloads, select supported resiliency controls, and validate recovery. Sections 2-3 cover composition and lifecycle; Sections 4-6 cover capabilities and recovery evidence; Section 7 covers acceptance.",
+      "after": "Compose secure application patterns, manage their lifecycle and select resiliency controls. Each service profile pairs the current module configuration with a design diagram; dashed components require additional composition."
+    },
+    {
+      "source_block": 4,
+      "before": "Application Pattern modules can provide building blocks for availability within a region and for data protection. Most patterns do not provision standby capacity in another region or cross-region traffic failover. However, Cosmos DB offers selectable multi-region database replication with a single write region. ",
+      "after": "Application patterns provide secured regional building blocks and data protection options. Most do not provision a secondary runtime or cross-region routing. Cosmos DB exposes selectable single-write, multi-region replication. No pattern provisions independently isolated immutable backups."
+    },
+    {
+      "source_block": 7,
+      "before": "Design for each failure scenario: Use approved recovery targets to choose standby capacity, traffic routing, and isolated backups. Get design and cost approval before adding regions, enabling failover, or locking backup retention.",
+      "after": "Design for each failure scenario: Select zones, standby capacity, routing and retained clean recovery points to match workload requirements. Check service, SKU, region and provider constraints."
+    },
+    {
+      "source_block": 9,
+      "before": "1.1 Criticality and review scope",
+      "after": "1.1 Module design scope"
+    },
+    {
+      "source_block": 10,
+      "before": "Use the approved workload disaster recovery (DR) profile for the tier, failure scenarios, and recovery targets. Tier 0 is shared platform infrastructure; application workloads use Tiers 1-3. business_impact_analysis describes criticality; dr_tier selects none, bronze, silver or gold. These tags do not configure replication or failover. Disposition all 13 questions in Section 4; explain exclusions and obtain approval for material exceptions. ",
+      "after": "This guide covers pattern interfaces, composition, ownership, lifecycle and resiliency. Workload recovery targets are external design inputs, not module guarantees. Enterprise tier policy and detailed incident procedures remain in the DR framework and workload runbooks."
+    },
+    {
+      "source_block": 14,
+      "before": "Example: Loan-processing application. The application root connects the modules by passing outputs from one module as inputs to another.",
+      "after": "Example: Loan-processing application. The root composes resource-services with web-app and passes the selected identity output to the host. The host pattern owns its service-local plan, endpoint and optional Application Insights. Existing dependencies keep their declared owner."
+    },
+    {
+      "source_block": 15,
+      "before": "Composition excerpt from implementations/web-stack/main.tf:",
+      "after": "Contract excerpt from implementations/web-stack/main.tf (other required inputs omitted):"
+    },
+    {
+      "source_block": 23,
+      "before": "For example, when an application adds private connectivity to Azure SQL, the private endpoint module receives the SQL service ID, plus the approved subnet and private DNS zone IDs from the platform team. The application team manages the SQL resources it creates, the private endpoint, and its DNS zone group. Shared networking, DNS zones, and virtual network links remain under platform ownership. Follow platform networking standards for inbound and outbound connectivity requirements.",
+      "after": "For private SQL connectivity, the endpoint consumes the service ID plus approved subnet and DNS zone IDs. The application owns newly created SQL resources, endpoints and zone groups; the platform retains subnets, shared zones and VNet links. Azure creates the endpoint NIC. App Service and Functions use separate inbound private endpoints and delegated outbound integration."
+    },
+    {
+      "source_block": 32,
+      "before": "Use the nonsecret composition_contract output where exposed to review declared owners and dependency/grant edges; it does not prove readiness. Record producer/consumer workspaces, contract version, scoped access, readiness evidence and retirement approval for cross-workspace handoffs. An HCP project can group workspaces without sharing one deployment identity.",
+      "after": "Use composition_contract where exposed to review declared owners and dependency/grant edges. It does not grant access or prove readiness. Cross-workspace contracts identify producer, consumer, version, scoped access and readiness; same-project HCP workspaces retain independently scoped identities."
+    },
+    {
+      "source_block": 33,
+      "before": "A Terraform module defines how to provision resources. The workspace and its state define which team manages those resources and their lifecycle. During recovery, these boundaries help operators identify which dependencies they can restore directly and which require action from another owner.",
+      "after": "A module is reusable source code, not a state boundary. Split workspaces when ownership, permissions, lifecycle or blast radius differ; keep tightly coupled, same-owner resources together. Execution roots configure backends and providers; child patterns declare requirements, not credentials."
+    },
+    {
+      "source_block": 41,
+      "before": "Start with the business transaction rather than individual Azure resources. Map its dependencies and owners from the application\u2019s composition to show what must stay available, what must be restored, and who can act. Review applicable zone and regional outages and data corruption for each critical component. Record Azure capabilities, module configuration, and drill results separately. Flag unknowns, explain exclusions, and name the accountable owner.",
+      "after": "Map the application transaction to its pattern dependencies and owners. For zone loss, regional loss and corruption, record native Azure capability, the selected module configuration and the required integration test. The following 13 questions form the module-design checklist; exclude inapplicable cases explicitly."
+    },
+    {
+      "source_block": 45,
+      "before": "4.2 Data protection, dependencies, and cost",
+      "after": "4.2 Data protection and dependency constraints"
+    },
+    {
+      "source_block": 49,
+      "before": "Use the snapshot to compare patterns, then review service-specific constraints. Defaults apply to new resources; verify actual settings and ownership for reused resources. These ratings describe the pinned Terraform modules. If a workload needs a capability without an approved landing-zone DR pattern, confirm the applicable architecture review under the Compeer Azure DR Framework and Runbook before relying on it.",
+      "after": "The snapshot describes the checked-in patterns, not an approved workload DR service. Defaults apply to new resources; verify reused settings with their owner. Additional components in the diagrams are composition requirements, not resources automatically created by a pattern."
+    },
+    {
+      "source_block": 51,
+      "before": "C = configured for new resources; S = selectable; N = not provisioned. Azure-managed behavior depends on region and SKU. A geo-backup is not a standby replica.",
+      "after": "C = configured; S = selectable; N = not provisioned. Service diagrams use green for configured resources, blue for selectable controls, grey for external or application-owned contracts and dashed amber for additional composition. A geo-backup is not a standby replica."
+    },
+    {
+      "source_block": 57,
+      "before": "Recovery design and evidence: The pattern creates one regional host and no router. Redeploy code and restore host storage and orchestration state separately. Test private access, regional routing, trigger activation order, and idempotent retries.",
+      "after": "Recovery design: Add a second regional host and a separate routing/readiness contract. Give each host its own storage account; recover host, trigger and Durable orchestration state deliberately. Fence consumers and validate idempotent replay before activation."
+    },
+    {
+      "source_block": 61,
+      "before": "Recovery design and evidence: Compose a second app and routing separately. Test authenticated origin readiness, client retries, and external data recovery; app rollback does not restore data.",
+      "after": "Recovery design: Compose a second app and routing separately. Make private paths, regional secrets and external data ready before exposing the origin. Test authenticated health, retries and data recovery; app rollback does not restore data."
+    },
+    {
+      "source_block": 65,
+      "before": "Recovery design and evidence: Compose regional scale sets and ingress separately. Rebuild disposable hosts from approved images and recover external state. Test image availability, capacity, transaction readiness, and failback.",
+      "after": "Recovery design: Compose another regional scale set and ingress using available gallery images and packages. Keep durable state outside replaceable instances. Verify image access, capacity and transaction readiness; host repair is not regional recovery."
+    },
+    {
+      "source_block": 70,
+      "before": "Recovery design and evidence: Compose secondary clusters and ingress separately. Test topology spread, disruption budgets, replicas, registry access, and restoration of manifests and persistent volumes.",
+      "after": "Recovery design: Compose secondary clusters and ingress separately. Application delivery supplies manifests, topology spread, disruption budgets and replica counts; the workload storage owner supplies the persistent-volume recovery contract. Verify registry access, workload identities and private dependencies."
+    },
+    {
+      "source_block": 74,
+      "before": "Recovery design and evidence: Compose secondary environments and routing separately. Recover external state; replica-local files are ephemeral. Test image and secret access, revisions, and dependency readiness.",
+      "after": "Recovery design: Compose a secondary environment, app and routing. Recover external state; replica-local files are ephemeral. Validate pinned image access, regional secrets, revision ownership and dependency readiness."
+    },
+    {
+      "source_block": 78,
+      "before": "Pattern configuration: Creates or reuses identities, Key Vault, and Standard StorageV2. New storage defaults to zone-redundant storage (ZRS), blob versioning, change feed, and 30-day soft delete. Optional point-in-time restore (PITR) covers eligible block blobs only and requires a shorter window than soft delete. New vaults enable purge protection.",
+      "after": "Pattern configuration: Creates/reuses identities, Key Vault and Standard StorageV2. New storage defaults: ZRS, versioning, change feed and 30-day soft delete; optional eligible-blob PITR must be shorter. New vaults enable purge protection. Optional Standard App Configuration is create/reuse; delivery owns keys and feature flags."
+    },
+    {
+      "source_block": 79,
+      "before": "Recovery design and evidence: Geo Storage is asynchronous; block-blob object replication does not protect queues, tables or files. Validate the selected data type and restore path. For Tier 1/2 workloads, the framework expects a separate recovery-region workload vault and prepared access/content; Microsoft-managed Key Vault failover is not a customer-triggered RTO guarantee. Test lag, private access and backup isolation.",
+      "after": "Recovery design: Geo redundancy asynchronously copies one account, not a second app-owned account. Object replication is separate and block-blob-only. Prepare regional vault secrets, grants and private access; Microsoft-managed failover has no customer-triggered RTO guarantee. App Configuration needs a regional recovery contract. Isolated immutable backup is additional design."
+    },
+    {
+      "source_block": 83,
+      "before": "Recovery design and evidence: PITR restores a new database. Geo backup is not a warm replica; this pattern creates no geo-replica or failover-group listener. Test seeding/lag, restore, client handoff and authority. Do not apply the framework's SQL Server-on-VM/Always On technique to Azure SQL Database.",
+      "after": "Recovery design: Regional PITR restores a retained point; geo-restore uses the latest available geo-replicated backup to create a new database. Neither is a warm replica. The pattern creates no geo-replica or failover-group listener. Verify backup recency, private access, grants and client handoff."
+    },
+    {
+      "source_block": 87,
+      "before": "Pattern configuration: Private, Microsoft Entra-only NoSQL accounts with one write region, selectable ordered regions, and automatic failover when multiple regions are selected. Session, Eventual and ConsistentPrefix are exposed. Continuous30Days is the default; Continuous7Days is selectable. Keep a multi-region account under one Terraform owner.",
+      "after": "Pattern configuration: Private, Microsoft Entra-only NoSQL accounts with one write region, selectable ordered regions, and automatic failover when multiple regions are selected. Session, Eventual and ConsistentPrefix are exposed. Continuous30Days is the default; Continuous7Days is selectable."
+    },
+    {
+      "source_block": 88,
+      "before": "Recovery design and evidence: Multi-write, Strong, and Bounded Staleness are not exposed. Test account endpoint and SDK region preferences, retries, replication readiness, write failover, and clean restore to a new resource. Continuous backup does not establish backup isolation.",
+      "after": "Recovery design: Keep all configured regions of an account under one Terraform owner. Multi-write, Strong and Bounded Staleness are not exposed. Test lag, SDK region preferences, retries and write promotion. Clean restore creates a new resource; continuous backup is not isolated protection."
+    },
+    {
+      "source_block": 92,
+      "before": "Recovery design and evidence: Geo-restore is not a warm replica; the pattern does not create cross-region replicas or coordinate promotion. Zonal HA can retain the endpoint, but restored or separately promoted servers need a connection handoff. Test backup recency, actual recovery time, grants, HA, and failback.",
+      "after": "Recovery design: Zonal HA can retain the endpoint. Regional PITR selects a retained point; geo-restore uses the latest available replicated backup and creates a new server with an endpoint handoff. Enable geo backup at server creation. The pattern creates no cross-region replica or promotion workflow; recheck HA, backup and grants after restore."
+    },
+    {
+      "source_block": 97,
+      "before": "Recovery design and evidence: Premium Geo-Replication can replicate messages and preserve the namespace hostname; Geo-Disaster Recovery replicates metadata, not messages. Test secondary readiness, lag, reconnect, ordering, dead-letter recovery, and idempotent replay.",
+      "after": "Recovery design: Choose data Geo-Replication or metadata-only Geo-DR as a separate composition; neither is configured here and they cannot be combined. Geo-Replication can preserve the namespace hostname. Metadata Geo-DR does not copy messages. Test lag, DLQ recovery, ordering, replay and consumer fencing."
+    },
+    {
+      "source_block": 101,
+      "before": "Recovery design and evidence: The pattern adds no regions and does not imply Premium v2 equivalence. Verify tier-specific support, API configuration recovery, certificate access, private backend routing and DNS, and transaction probes. Test gateway and control-plane recovery separately.",
+      "after": "Recovery design: Extending classic Premium to another region is additional service configuration under the same Terraform owner; this pattern adds no location. Prepare private backends, certificates, DNS and API/policy releases in the recovery design. Do not assume Premium v2 equivalence."
+    },
+    {
+      "source_block": 107,
+      "before": "Verify recovery-region Tier 0 readiness, identity/DNS, private connectivity, keys/certificates, artifacts/registries, monitoring, and upstream/on-premises/partner access. Regional pairing alone provides none of these application recovery capabilities.",
+      "after": "Both regional compositions need ready identity, DNS, private routes, keys/certificates, artifact registries and monitoring. Publish those dependencies as scoped contracts. Regional pairing alone does not create application recovery capabilities."
+    },
+    {
+      "source_block": 109,
+      "before": "Prioritize recovery gaps against the approved RTO and RPO. For each required capability, confirm what the pinned module configures (C), check that selectable options are enabled (S), or plan separately for what the module does not provision (N). Verify settings and ownership for reused resources, then test the gaps in the Section 6 workload drill.",
+      "after": "Prioritize missing capabilities against workload targets. Reused resources and external services need their own owner and recovery contract; assess uncatalogued dependencies such as Event Grid separately. Then verify the complete composition, not just each module in isolation."
+    },
+    {
+      "source_block": 110,
+      "before": "6.0 Recovery and validation",
+      "after": "6.0 Resiliency composition and verification"
+    },
+    {
+      "source_block": 111,
+      "before": "RTO runs from outage onset to business acceptance of the agreed transaction, not from DR declaration. Record both outage-to-acceptance and declaration-to-acceptance times. Latest decision time from outage onset is RTO minus tested declaration-to-acceptance recovery time. RPO is acceptable data loss in time; record approved targets separately from measured transaction loss.",
+      "after": "Recovery is a composition contract, not a routine Terraform apply. Data, keys, private access and artifacts must be ready before consumers and routing are activated. Prevent competing writers; reconcile promoted topology into IaC before routine applies resume."
+    },
+    {
+      "source_block": 112,
+      "before": "Illustrative drill: trace a synthetic loan submission from the web app through an Azure SQL commit and Service Bus message to downstream processing. Check Section 5 for missing standby hosting, routing and data/message replication. Restore data and reconcile messages before activating consumers; then reconnect clients, measure outage-to-acceptance time and reconcile acknowledged loss against the approved profile.",
+      "after": "Transaction design: Track an acknowledged loan submission across the app, SQL commit, Service Bus message and consumer effect. Commit markers, outbox/inbox and idempotent replay are application behavior, not deployed by the patterns. Use them to identify the last complete recoverable transaction; the largest component RPO is not the workload RPO."
+    },
+    {
+      "source_block": 113,
+      "before": "Measure transaction-level loss. Use commit markers, outbox/inbox records, and replay to identify the last complete recoverable transaction across dependencies. Report actual committed loss; the largest component RPO is not the workload RPO.",
+      "after": "Verification: Measure RTO from outage onset to acceptance of the agreed transaction and report committed data loss separately. Test private connectivity, regional recovery, clean restore, client reconnect and reprotection. Planned failover is not a universal zero-loss guarantee."
+    },
+    {
+      "source_block": 118,
+      "before": "Cyber recovery. Replication can copy corruption or deletion. Soft delete, PITR, and purge protection do not by themselves isolate backups. Test a clean-room restore with supported isolation, immutability, and separate authorization (for example, Resource Guard with multi-user authorization). Obtain Security approval before locking retention.",
+      "after": "Clean-data design: Replication can copy corruption. Retained clean points, key access and separate deletion authority must survive compromised application credentials. Add supported immutable backup and Resource Guard/multi-user authorization where required; these are not provisioned by the patterns."
+    },
+    {
+      "source_block": 121,
+      "before": "Verify and record actual redundancy, usable backups, lag, and permissions after failover. Unplanned customer-managed Storage failover leaves local redundancy until geo-redundancy is re-enabled; planned failover retains geo-redundancy but can change zonal coverage. Recheck HA, backups, access, and monitoring on restored databases.",
+      "after": "The recovery composition must restore protection as well as service: verify actual redundancy, backup/retention, lag, grants and monitoring. Unplanned customer-managed Storage failover leaves local redundancy until geo protection is re-enabled. Re-seed and verify the return path before failback; retain one Terraform writer."
+    },
+    {
+      "source_block": 125,
+      "before": "Drill recovery without primary-region runners or networking. Record HCP Terraform workspaces, scoped state and output access, source control, pipeline, recovery-region runners, DNS/egress, identities, and artifacts. Approve and test a fallback for control-plane outages. Use the approved service recovery runbook if needed, then reconcile Terraform state without exporting secrets to an unmanaged location. Before resuming routine applies, review the Terraform plan against the approved recovery topology.",
+      "after": "The deployment path is itself a dependency. Keep source, HCP Terraform state/output access, Azure DevOps pipelines, runners, identities and artifacts usable without the primary region. Test a supported fallback and review the recovery topology before applying again; do not export secrets to unmanaged state."
+    },
+    {
+      "source_block": 127,
+      "before": "7.0 Adoption and acceptance",
+      "after": "7.0 Pattern qualification"
+    }
+  ],
+  "removed_source_blocks": [
+    24,
+    26,
+    67,
+    85,
+    103,
+    104,
+    105,
+    114,
+    115,
+    116,
+    117,
+    122,
+    126,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137
+  ],
+  "limits": "Pattern design only. No Terraform behavior changes, live deployment, DR-policy approval or recovery guarantee."
+}

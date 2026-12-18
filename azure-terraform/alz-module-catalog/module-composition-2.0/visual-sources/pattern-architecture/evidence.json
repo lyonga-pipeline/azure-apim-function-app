@@ -1,0 +1,139 @@
+{
+  "reviewed_on": "2026-12-17",
+  "filename": "Compeer-Module-2.0-Pattern-Architecture.drawio",
+  "sha256": "c42a38c3038f769d7a5579a37c49ad255893f8661deebd78a9572defaa1bea84",
+  "page_size": [
+    2560,
+    1680
+  ],
+  "size_bytes": 391411,
+  "aligned_word": {
+    "file": "Compeer-Module-2.0-Pattern-Design-Illustrated.docx",
+    "sha256": "6d5c63e2234ae6a0c186a1072130356d8f457af7e4991831423e30ba75e67999"
+  },
+  "protected_inputs": {
+    "Compeer-Module-2.0-Pattern-Design-Illustrated.docx": "6d5c63e2234ae6a0c186a1072130356d8f457af7e4991831423e30ba75e67999",
+    "Compeer-Module-2.0-Architecture-Review.drawio": "697b4161b1ac98246c0617c97e79e9dec789ccbbee0bff8c49f6e74b0acfdbee",
+    "Compeer-Module-2.0-Resiliency-Visuals-v3.drawio": "95ab86051622467d2ce8b15a12bbb74e5c793786418abc02759a3561a3d6c499",
+    "Compeer-Module-2.0-Architecture-Comparison (1).drawio": "34b85b6d9c55827c27e7029fd3337ddf09614ae2d59284058f872f274599d3e3",
+    "visual-sources/illustrated-design/Compeer-Module-2.0-Pattern-Design-Figures.drawio": "bdeb171d5ba1b59a5aa7eb34951798f66fddad99d3c6fa891391d944cad90fed"
+  },
+  "code_sources": {
+    "resiliency/catalog.json": "aa8efab1fed539872f9a31d940c92583da9010159a5bf45e57ca8fe94dfdb0ae",
+    "ownership-and-composition.md": "b9ec7b218d93bf3c1491302cf30741eb617ebcd7ba09c689481946ccdbbc1520",
+    "composition-and-lifecycle.md": "342c5062860420f2fc5fba9a3501409745e5a1d8619537eb24570c17348d0e87",
+    "application-observability.md": "fe18b264076efa8c193ab3e1c6ab8bcd253fba82a7cb5116f80b203592fedfd0",
+    "implementations/function-stack/main.tf": "13c8d296ab898f5cef95e1334719fb7309a1930a6865ca28e64f04068bd0782e",
+    "implementations/web-stack/main.tf": "ed2e8e7c79235e60f45bc16091f9177248fe75e8e3da5c30b62f648143a5b09b",
+    "modules/application-observability/variables.tf": "0316e1be72fb081a7c8d16eb6b3d4deb71384d042b79cf1a7141d65671bc8f1a",
+    "modules/private-storage-account/main.tf": "bc239fb8cc8b5b82a4575fff7dfc091526d2cd597f599cd45196003d519fa591",
+    "patterns/resource-services/main.tf": "9646e654d23903c9e0284678c0fbcf6e86044c85ebda03a64b219f2a4540a43f",
+    "patterns/resource-services/variables.tf": "5b519ad3e18712755cceafe50660ebcdb2e59d1bd6761902c30dcc736c50b005",
+    "patterns/resource-services/optional-services.tf": "3dbaa4ebf450b277252dc671a9e8710a59bdbbbcfe0ec0bb61b294d2d83409c1",
+    "patterns/windows-function-app/main.tf": "e1576cf61e29a5011141588110b0718ad0fda81662098961e3e9b9b1579f975e",
+    "patterns/windows-function-app/variables.tf": "24a449f38be75120c8da7f4afd82d17c8f9607ce64ef78b9019db26366a2f0bb",
+    "patterns/web-app/main.tf": "f233b3130819c4cc56b3792ec47684ffdcd0b33dc84a5a833b8fa2988e3ec592",
+    "patterns/web-app/variables.tf": "863e437fd36427ef041c050973139e7341c01ec25914d7fe0aba3808c7708e3f",
+    "patterns/azure-sql/main.tf": "c0a6ca0d90a8a1509758ad4a4e649afce3784438d78fa1146879f7fd0fe2d819",
+    "patterns/azure-sql/variables.tf": "6bae478c5f5e718d175b79b07c2d86294a1e83b7110fed1096e878cfce6520a1",
+    "patterns/service-bus/main.tf": "41a318b992c0e0ab4a9e42d32865ed094bf2cb7ccf68209a70d329c7f233ab35",
+    "patterns/service-bus/variables.tf": "11cf152fa93c02275d680a5a86a3502b83fb240174bdaee4fab4c86c4082e541",
+    "patterns/vmss-application/main.tf": "51fd75fc9931a626d4e2f46f71c5fc110178cdb30147dae42377c4dc1adfc578",
+    "patterns/vmss-application/variables.tf": "161da5c6233d34e8994da158e558b17c91d8c233b2d33054c876045dba7a793b",
+    "patterns/aks/main.tf": "5df70db2c22b8d740d25ce25dd6b702fff82538bbcfbe90e0c5e71f0d761b3b2",
+    "patterns/aks/variables.tf": "eab5228ad8c07172042d961463a6f5893a5ab5eace2a21072e4998f41e1a4313",
+    "patterns/container-apps/main.tf": "5a2fc2e07d028c95e0b60a9fb2b5837819617e6f31ffc93a9982e7113340de6a",
+    "patterns/container-apps/variables.tf": "4eb87614d5c6a6691bf4c178c8ae6fc70e8dbd4ad1942d13ac3d2dfe784b9eb0",
+    "patterns/api-management/main.tf": "aabcd7cd7fd0ffe624e75f94b6accb4fcd4dd192c4288afced38bc02af0dfc06",
+    "patterns/api-management/variables.tf": "5f04a9ae8f0f1228e2093fb1031aee4d034c576299dc8f108edf11ee7c3a328f",
+    "patterns/cosmos-db/main.tf": "853733787861e20b9231c1ef2dcf31a6d8f994d198a993fcd7791871c22ff310",
+    "patterns/cosmos-db/variables.tf": "2dc5323cb5ccddb91073bb9bbc18d5f1118098e8360bff8a3745734ce28852ed",
+    "patterns/postgresql/main.tf": "f1f17d2b193e8675e253fc480f3d408745794f627148c77aefb8be60b43712dc",
+    "patterns/postgresql/variables.tf": "d365b7d54c13176853f4f05f78abc99981239b7efe767a216bfc553cc6695252"
+  },
+  "icon_sources": {
+    "visual-sources/review-presentation/icons/Virtual_Networks.svg": "e79160137efd4bbe05061cf634487fbb083ed3902f41635e40fa11d1e5888f6b",
+    "visual-sources/review-presentation/icons/DNS_Zones.svg": "97173dd4cae225f17ea8363f61ca5fc8ae6a20f4747dfb122dd7b565a2cd1036",
+    "visual-sources/review-presentation/icons/Log_Analytics_Workspaces.svg": "eb0b78dc26661ad4b877cffd25c519703884af226f65bc7f27122395b0142d9a",
+    "visual-sources/review-presentation/icons/Function_Apps.svg": "db38324b0cd867a366abc9288f72c9e9a28030748931a97c8be5b43bc29b1ccd",
+    "visual-sources/review-presentation/icons/Kubernetes_Services.svg": "76e2501dc38df16a36cd9562a4a7821706bef729eb930b0c08a3ee87f9e2c1e4",
+    "visual-sources/review-presentation/icons/SQL_Database.svg": "0c531c905c359a78fda69fdece29f4066d1435e7f1c0a232c97320851a6e5e5e",
+    "visual-sources/review-presentation/icons/Azure_Cosmos_DB.svg": "f44a6a29e97cfc6764d6fb447e9d91771f5e726159dfb214bda6d4ac25990de7",
+    "visual-sources/review-presentation/icons/Service_Bus.svg": "43edd453438c958ebf4db8f46d0f084c3e33dc5f60cc53e137f45c1eb078e40d",
+    "visual-sources/review-presentation/icons/Key_Vaults.svg": "280a88fcb119f89e78be64685e25b1425b1bc3b82340194268c2488ac01135c5",
+    "visual-sources/review-presentation/icons/Subnet.svg": "e5118da4d0a105ad82d77825ab2e784e2fc05a767ed305e5416b6d8ebd063c02",
+    "visual-sources/review-presentation/icons/Private_Endpoint.svg": "8b0ea61a98f686d2eb8ec45b3b6be15aebe5a57e7ca578064b1ae9f707c9cd27",
+    "visual-sources/review-presentation/icons/Storage_Accounts.svg": "f88eb07e9783347c2b2fe785ee8eb98b02b03349fda77e3b8b309e8bdcb07307",
+    "visual-sources/review-presentation/icons/Application_Insights.svg": "b0345083598e50fd70116754117386ef876679b17aeb2e0e0b17001a9aaeeacc",
+    "visual-sources/review-presentation/icons/Alerts.svg": "0fb960872ac54b725259cce1b2e785f753e49b00e85d415cc88935b4d8d9c5ac",
+    "visual-sources/review-presentation/icons/App_Services.svg": "0dee59dd8cdcbf0d71547eadec2fba865ed45d516a89349fa8090cf20c12d23e",
+    "visual-sources/review-presentation/icons/VM_Scale_Sets.svg": "22cb8197921928c1c2c50378e5a0593c76601fdd7ac6e0a469738d68dfc00734",
+    "visual-sources/review-presentation/icons/Worker_Container_App.svg": "004a86855c64425469888a84b7d4f68fc8c52c6f76fa13820d87a1aa6c843551",
+    "visual-sources/review-presentation/icons/API_Management_Services.svg": "b77c76d9b6e8850698f9dd9da987101169d1be342bdd1f46c081ac1a2f844705",
+    "visual-sources/review-presentation/icons/Azure_Database_PostgreSQL_Server.svg": "e28bd3067439c22ce58e507b0e84232890009deba794dd4b0e64933d46862d55",
+    "visual-sources/review-presentation/icons/Container_Registries.svg": "7b1de74ab738457b3fd166d4000b7fe7991eec79ac6810b4551cf9bbc0306615"
+  },
+  "pages": [
+    {
+      "id": "architecture-01",
+      "number": "01",
+      "name": "Architecture overview",
+      "title": "Application patterns 2.0: the complete design at a glance",
+      "sections": "1-7",
+      "cells": 74,
+      "edges": 5,
+      "icons": 8
+    },
+    {
+      "id": "architecture-02",
+      "number": "02",
+      "name": "Private composition",
+      "title": "Compose private connectivity and observability without duplicate owners",
+      "sections": "2.0-2.2",
+      "cells": 86,
+      "edges": 8,
+      "icons": 10
+    },
+    {
+      "id": "architecture-03",
+      "number": "03",
+      "name": "Lifecycle and handoff",
+      "title": "Let ownership and lifecycle define state; keep dependency handoffs explicit",
+      "sections": "2.1-3.0; 7.0",
+      "cells": 86,
+      "edges": 10,
+      "icons": 4
+    },
+    {
+      "id": "architecture-04",
+      "number": "04",
+      "name": "Regional composition",
+      "title": "Regional resilience: compose two app roots, not two owners for one service",
+      "sections": "5.2-5.4; 6.0-6.2",
+      "cells": 89,
+      "edges": 7,
+      "icons": 12
+    },
+    {
+      "id": "architecture-05",
+      "number": "05",
+      "name": "Resiliency deep dive",
+      "title": "Data, messaging and clean recovery: select the right recovery mechanism",
+      "sections": "4.0-6.2",
+      "cells": 107,
+      "edges": 7,
+      "icons": 16
+    },
+    {
+      "id": "architecture-06",
+      "number": "06",
+      "name": "Capabilities and verification",
+      "title": "Pattern capabilities and the complete module-design review",
+      "sections": "4.0-5.5; 7.0",
+      "cells": 196,
+      "edges": 0,
+      "icons": 11
+    }
+  ],
+  "limits": "Design alignment and static source review only. No Terraform behavior changes, live deployment, recovery drill, enterprise policy or RPO/RTO guarantee."
+}

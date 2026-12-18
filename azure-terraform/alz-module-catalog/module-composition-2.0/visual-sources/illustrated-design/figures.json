@@ -1,0 +1,147 @@
+{
+  "created_on": "2026-12-17",
+  "filename": "Compeer-Module-2.0-Pattern-Design-Figures.drawio",
+  "drawio_sha256": "bdeb171d5ba1b59a5aa7eb34951798f66fddad99d3c6fa891391d944cad90fed",
+  "pages": [
+    {
+      "id": "01-composition",
+      "title": "Compose peer patterns in the application root",
+      "caption": "Module boundaries are not state boundaries. Shared platform resources remain under their existing owner.",
+      "pattern": null,
+      "width": 1200,
+      "height": 340,
+      "icons": 3,
+      "edges": 2
+    },
+    {
+      "id": "02-lifecycle",
+      "title": "Keep one Terraform writer through every lifecycle transition",
+      "caption": "Upgrade and retirement plans preserve retained data, stable addresses and shared-resource ownership.",
+      "pattern": null,
+      "width": 1200,
+      "height": 340,
+      "icons": 0,
+      "edges": 7
+    },
+    {
+      "id": "03-functions",
+      "title": "Windows Functions: regional host and explicit standby",
+      "caption": "Shared inputs: private network, DNS, identity and telemetry. Test triggers, replay and data recovery.",
+      "pattern": "windows-function-app",
+      "width": 1200,
+      "height": 340,
+      "icons": 3,
+      "edges": 2
+    },
+    {
+      "id": "04-web",
+      "title": "Web apps: recover hosting and durable data separately",
+      "caption": "Both origins need private access and healthy external data. Code rollback does not roll back data.",
+      "pattern": "web-app",
+      "width": 1200,
+      "height": 340,
+      "icons": 3,
+      "edges": 2
+    },
+    {
+      "id": "05-vmss",
+      "title": "VMSS: replace disposable hosts; keep state external",
+      "caption": "External data and ingress are separate dependencies. Test image access, repair timing and transactions.",
+      "pattern": "vmss-application",
+      "width": 1200,
+      "height": 340,
+      "icons": 3,
+      "edges": 2
+    },
+    {
+      "id": "06-aks",
+      "title": "AKS: zonal nodes are not cross-region application recovery",
+      "caption": "Delivery owns manifests and pod settings; the storage owner supplies the volume recovery contract.",
+      "pattern": "aks",
+      "width": 1200,
+      "height": 340,
+      "icons": 3,
+      "edges": 2
+    },
+    {
+      "id": "07-container-apps",
+      "title": "Container Apps: replicate the environment and external state",
+      "caption": "Replica-local files are ephemeral. Recover durable state separately and validate revision readiness.",
+      "pattern": "container-apps",
+      "width": 1200,
+      "height": 340,
+      "icons": 3,
+      "edges": 2
+    },
+    {
+      "id": "08-resource-services",
+      "title": "Resource services: selectable geo protection, separate clean restore",
+      "caption": "Storage, identity and vaults keep their declared resource owner; existing services are reused, not imported implicitly.",
+      "pattern": "resource-services",
+      "width": 1200,
+      "height": 340,
+      "icons": 4,
+      "edges": 1
+    },
+    {
+      "id": "09-azure-sql",
+      "title": "Azure SQL: geo backup restores a new database, not a warm replica",
+      "caption": "Geo-replica and failover-group listeners are alternative additional compositions, not current pattern outputs.",
+      "pattern": "azure-sql",
+      "width": 1200,
+      "height": 340,
+      "icons": 3,
+      "edges": 2
+    },
+    {
+      "id": "10-cosmos-db",
+      "title": "Cosmos DB: one multi-region account, one Terraform owner",
+      "caption": "Multiple regions are selectable; the pattern never creates independent regional accounts for one replica set.",
+      "pattern": "cosmos-db",
+      "width": 1200,
+      "height": 340,
+      "icons": 2,
+      "edges": 1
+    },
+    {
+      "id": "11-postgresql",
+      "title": "PostgreSQL: zonal HA and regional backup restore are distinct",
+      "caption": "The current pattern provisions zonal HA and default-on geo backup, not a cross-region read replica.",
+      "pattern": "postgresql",
+      "width": 1200,
+      "height": 340,
+      "icons": 4,
+      "edges": 3
+    },
+    {
+      "id": "12-service-bus",
+      "title": "Service Bus: choose message replication or metadata-only recovery",
+      "caption": "Neither cross-region option below is provisioned by the pattern. They are alternatives, not a combined configuration.",
+      "pattern": "service-bus",
+      "width": 1200,
+      "height": 340,
+      "icons": 5,
+      "edges": 2
+    },
+    {
+      "id": "13-api-management",
+      "title": "API Management: extend one service without duplicating ownership",
+      "caption": "Classic Premium regional expansion is additional design; the checked-in pattern configures one region only.",
+      "pattern": "api-management",
+      "width": 1200,
+      "height": 340,
+      "icons": 2,
+      "edges": 1
+    },
+    {
+      "id": "14-resiliency",
+      "title": "Compose recovery around the last complete business transaction",
+      "caption": "Application-level behavior, not provisioned by the patterns. Regional availability and clean-data restoration require different controls.",
+      "pattern": null,
+      "width": 1200,
+      "height": 340,
+      "icons": 6,
+      "edges": 4
+    }
+  ]
+}

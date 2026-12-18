@@ -1,0 +1,590 @@
+{
+  "reviewed_on": "2026-12-16",
+  "diagram_sha256": "697b4161b1ac98246c0617c97e79e9dec789ccbbee0bff8c49f6e74b0acfdbee",
+  "engine": "Official diagrams.net graph engine, local viewer-static.min.js, offline browser; no diagram upload",
+  "engine_sha256": "fa771ed674e879aaea50a9fe3fb5133c1be084c3943e8186313d28734b84ddce",
+  "viewport": [
+    2000,
+    1125
+  ],
+  "pages": [
+    {
+      "name": "01 Overview",
+      "cells": 65,
+      "edges": 5,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "foundation-icon",
+          "x": 498,
+          "y": 283,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "services-icon",
+          "x": 520,
+          "y": 584,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "host-icon",
+          "x": 1028,
+          "y": 584,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "delivery-icon",
+          "x": 1578,
+          "y": 283,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "proof-icon",
+          "x": 1578,
+          "y": 548,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "failure-0-icon",
+          "x": 76,
+          "y": 831,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "failure-1-icon",
+          "x": 556,
+          "y": 831,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "failure-2-icon",
+          "x": 1036,
+          "y": 831,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "failure-3-icon",
+          "x": 1516,
+          "y": 831,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "name": "02 Composition and owners",
+      "cells": 58,
+      "edges": 3,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "platform-icon",
+          "x": 78,
+          "y": 238,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "dependencies-icon",
+          "x": 633,
+          "y": 318,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "host-icon",
+          "x": 633,
+          "y": 538,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "delivery-icon",
+          "x": 1563,
+          "y": 238,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "name": "03 Private connectivity",
+      "cells": 71,
+      "edges": 8,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "vnet-icon",
+          "x": 432,
+          "y": 238,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": "host-pe-icon",
+          "x": 469,
+          "y": 389,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "data-pe-icon",
+          "x": 469,
+          "y": 593,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "integration-icon",
+          "x": 954,
+          "y": 567,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "host-icon",
+          "x": 1418,
+          "y": 393,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "services-icon",
+          "x": 1418,
+          "y": 597,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "dns-icon",
+          "x": 1414,
+          "y": 234,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "logs-icon",
+          "x": 78,
+          "y": 858,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "insights-icon",
+          "x": 738,
+          "y": 858,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "alerts-icon",
+          "x": 1398,
+          "y": 858,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "name": "04 Capability matrix",
+      "cells": 161,
+      "edges": 0,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "pattern-icon-0",
+          "x": 70,
+          "y": 280,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-1",
+          "x": 70,
+          "y": 344,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-2",
+          "x": 70,
+          "y": 408,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-3",
+          "x": 70,
+          "y": 472,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-4",
+          "x": 70,
+          "y": 536,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-5",
+          "x": 70,
+          "y": 600,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-6",
+          "x": 70,
+          "y": 664,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-7",
+          "x": 70,
+          "y": 728,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-8",
+          "x": 70,
+          "y": 792,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-9",
+          "x": 70,
+          "y": 856,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "pattern-icon-10",
+          "x": 70,
+          "y": 920,
+          "width": 36,
+          "height": 36
+        }
+      ]
+    },
+    {
+      "name": "05 Two-region example",
+      "cells": 79,
+      "edges": 6,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "a-host-icon",
+          "x": 94,
+          "y": 442,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "a-storage-icon",
+          "x": 94,
+          "y": 542,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "a-vault-icon",
+          "x": 94,
+          "y": 642,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "a-bus-icon",
+          "x": 94,
+          "y": 742,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "b-host-icon",
+          "x": 1149,
+          "y": 442,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "b-storage-icon",
+          "x": 1149,
+          "y": 542,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "b-vault-icon",
+          "x": 1149,
+          "y": 642,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "b-bus-icon",
+          "x": 1149,
+          "y": 742,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "cosmos-icon",
+          "x": 72,
+          "y": 878,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "name": "06 Data and messages",
+      "cells": 60,
+      "edges": 5,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [
+        {
+          "id": "queue-title",
+          "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+        },
+        {
+          "id": "isolation-title",
+          "url": "https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization"
+        },
+        {
+          "id": "event-grid-title",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid"
+        }
+      ],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "commit-icon",
+          "x": 78,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "queue-icon",
+          "x": 738,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "effect-icon",
+          "x": 1398,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "name": "07 Recovery operations",
+      "cells": 56,
+      "edges": 6,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "scenario-0-icon",
+          "x": 78,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "scenario-1-icon",
+          "x": 718,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "scenario-2-icon",
+          "x": 1358,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "name": "08 Module lifecycle",
+      "cells": 73,
+      "edges": 11,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [
+        {
+          "id": "lifecycle-guards-title",
+          "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+        }
+      ],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": []
+    },
+    {
+      "name": "09 Resiliency design",
+      "cells": 50,
+      "edges": 2,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "zone-icon",
+          "x": 80,
+          "y": 440,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "id": "regional-icon",
+          "x": 720,
+          "y": 440,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "id": "corruption-icon",
+          "x": 1360,
+          "y": 440,
+          "width": 46,
+          "height": 46
+        }
+      ]
+    },
+    {
+      "name": "10 Cost and acceptance",
+      "cells": 59,
+      "edges": 0,
+      "unbound_edges": 0,
+      "connector_move_failures": [],
+      "label_overflows": [],
+      "body_padding_failures": [],
+      "edge_label_collisions": [],
+      "links": [
+        {
+          "id": "ref-composition",
+          "url": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+        },
+        {
+          "id": "ref-dr",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery"
+        },
+        {
+          "id": "ref-lifecycle",
+          "url": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+        }
+      ],
+      "rendered_svg": true,
+      "image_failures": [],
+      "icons": [
+        {
+          "id": "baseline-icon",
+          "x": 78,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "regional-icon",
+          "x": 738,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "cyber-icon",
+          "x": 1398,
+          "y": 242,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "page_errors": [],
+  "checks": [
+    "XML decoding",
+    "10 pages",
+    "text bounds",
+    "8px minimum body bottom padding",
+    "edge-label clearance",
+    "bound connector movement",
+    "embedded SVG loading offline",
+    "icon crop pixel variance",
+    "native reference link decoding"
+  ],
+  "limitations": "Not a desktop-editor save roundtrip or live Azure validation. Inspect PNG proofs for presentation quality."
+}
