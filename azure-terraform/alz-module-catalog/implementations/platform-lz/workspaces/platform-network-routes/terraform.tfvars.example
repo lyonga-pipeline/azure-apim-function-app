@@ -1,0 +1,65 @@
+# Illustrative only. Replace IDs, workspace names, table keys and destinations
+# with approved deployed facts. No backend binding or ownership transfer is implied.
+tenant_id                 = "cccccccc-cccc-cccc-cccc-cccccccccccc"
+execution_subscription_id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+allowed_subscription_ids = [
+  "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", # hub
+  "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", # spoke A
+  "dddddddd-dddd-dddd-dddd-dddddddddddd", # spoke B
+]
+
+producers = {
+  hub      = { organization = "Compeer-Financial-Services", workspace = "REPLACE_WITH_HUB_OWNER" }
+  orders   = { organization = "Compeer-Financial-Services", workspace = "REPLACE_WITH_ORDERS_NETWORK_OWNER" }
+  payments = { organization = "Compeer-Financial-Services", workspace = "REPLACE_WITH_PAYMENTS_NETWORK_OWNER" }
+}
+
+next_hops = { trust_cus = "10.0.1.4" } # Verified deployed Trust ILB, not a new resource.
+
+# Define each route once. Both spoke tables select the same set.
+# Add another corporate route to inspected_common here, then apply THIS root once.
+route_sets = {
+  inspected_common = {
+    corporate = { address_prefix = "172.16.0.0/12", next_hop_type = "VirtualAppliance", next_hop_key = "trust_cus" }
+  }
+  spoke_egress = {
+    default = { address_prefix = "0.0.0.0/0", next_hop_type = "VirtualAppliance", next_hop_key = "trust_cus" }
+  }
+  hub_return_paths = {
+    orders   = { address_prefix = "10.20.0.0/16", next_hop_type = "VirtualAppliance", next_hop_key = "trust_cus" }
+    payments = { address_prefix = "10.30.0.0/16", next_hop_type = "VirtualAppliance", next_hop_key = "trust_cus" }
+  }
+}
+
+route_tables = {
+  hub_shared = {
+    role                        = "hub"
+    subscription_id             = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+    producer_key                = "hub"
+    output_key                  = "shared" # Existing route_table_ids map key, not an Azure table name.
+    route_sets                  = ["inspected_common", "hub_return_paths"]
+    ownership_handoff_confirmed = false
+  }
+  orders_app = {
+    role                        = "spoke"
+    subscription_id             = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+    producer_key                = "orders"
+    output_key                  = "app"
+    route_sets                  = ["inspected_common", "spoke_egress"]
+    ownership_handoff_confirmed = false
+  }
+  payments_app = {
+    role                        = "spoke"
+    subscription_id             = "dddddddd-dddd-dddd-dddd-dddddddddddd"
+    producer_key                = "payments"
+    output_key                  = "app"
+    route_sets                  = ["inspected_common", "spoke_egress"]
+    ownership_handoff_confirmed = false
+  }
+}
+
+deployment_controls = {
+  approval_reference           = ""
+  exclusive_ownership_verified = false
+  shared_network_gate_verified = false
+}

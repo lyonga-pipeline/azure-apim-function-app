@@ -32,6 +32,13 @@ files (e.g. `platform-management`'s alerts live in `platform_alerts.tf`, not
 15. `network-peering` -> retained single-pair building block; new `terraform-azapi-compeer-network-attachments` implements two disabled prod/nonprod batch roots. Nonprod retains and allowlists actual producer environments. See PEERING-STANDARD.md for release/gate/live adoption.
 16. `terraform-cloudflare-compeer-edge-baseline` → workspace `platform-cloudflare-edge`
 
+Optional central UDR composition: [terraform-azapi-compeer-network-routes](../../patterns/terraform-azapi-compeer-network-routes/README.md)
+owns selected route children across existing hub/spoke tables in one
+[platform-network-routes](workspaces/platform-network-routes/README.md) state/apply.
+Existing table owners publish IDs and relinquish inline route ownership once;
+tables, BGP and subnet associations remain in their original states. See the
+handoff guide before combining this with existing routing overlays.
+
 Not deployed: `subscription-vending` (creates subscriptions; Compeer's CSP
 creates them instead — kept for a future EA/MCA billing model only).
 

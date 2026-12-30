@@ -1,5 +1,11 @@
 # Deferred Firewall Routing Cutover
 
+**Alternative ownership model:** [central network routes](../../../patterns/terraform-azapi-compeer-network-routes/README.md)
+can own selected UDR children across hub/spoke subscriptions in one state/apply.
+The inline overlays below remain unchanged for tables not migrated. For a
+selected table, complete the documented one-time handoff and stop its inline
+route generation; never run both ownership models against the same collection.
+
 PHASE 2 ROUTING FOLLOW-UP: prepare Dan's static Hub routes, verify the Palo Alto forwarding path, then cut Internal Identity over from temporary gateway propagation to reviewed static routes. This is **not** a peering migration, firewall rebuild, new workspace or automatic production cutover.
 
 ## Scope And Source

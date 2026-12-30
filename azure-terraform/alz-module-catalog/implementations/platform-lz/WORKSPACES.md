@@ -56,6 +56,13 @@ workspace only for a genuine exception.
 15. `platform-network-peering-<actual-boundary>` -> disabled AzAPI batches for platform/workload VNets. np1/np2/np3/prod are optional examples, not mandatory names/counts. Copy `templates/network-attachments` for another approved real boundary; apps need only their actual environments. Retained `platform-network-peering` stays single-pair compatibility. See PEERING-STANDARD.md and network-attachments/README.md.
 16. `platform-cloudflare-edge` -> optional Cloudflare-owned edge workspace
 
+Optional central routing: [platform-network-routes](workspaces/platform-network-routes/README.md)
+runs after existing hub/spoke tables are published and their route ownership has
+been explicitly handed off. One state/apply manages selected route children
+across the approved subscriptions; producers retain parent tables, BGP and
+associations. This is an alternative to inline routing ownership on selected
+tables, not an extra writer layered over the existing firewall-routing overlays.
+
 `platform-policy` step 6 can also run late (after step 7) — its DeployIfNotExists
 remediation reads `log_analytics_workspace_id` from `platform-management`.
 Steps 8 through 13 can run in parallel where their upstream outputs are already available and the operational approvals are complete.
